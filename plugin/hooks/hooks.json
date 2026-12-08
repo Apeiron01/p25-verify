@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|MultiEdit|Write|Bash",
+        "hooks": [
+          { "type": "command", "command": "node --experimental-strip-types --no-warnings \"${CLAUDE_PLUGIN_ROOT}/hooks/pretooluse.ts\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node --experimental-strip-types --no-warnings \"${CLAUDE_PLUGIN_ROOT}/hooks/stop.ts\"", "timeout": 600 }
+        ]
+      }
+    ]
+  }
+}

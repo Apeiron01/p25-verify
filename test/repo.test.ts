@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: Apache-2.0
+/** p25-verify CLI, Stop hook and GitHub Action script: in a real git repository, as separate processes. */
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { describe, expect, test, vi } from "vitest";
+
+// Every test starts real git and node processes; under parallel load the default 5 s is not enough (observed: 5.9 s).
+vi.setConfig({ testTimeout: 30_000 });
+import { markdownVerification } from "../src/git.ts";
+
+const ROOT = resolve(import.meta.dirname, "..");
+const CLI = join(ROOT, "src/cli.ts");
+const STOP = join(ROOT, "plugin/hooks/stop.ts");
+const node = (script: string, args: string[], cwd: string, input?: string) =>
+  spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", script, ...args], { cwd, input, encoding: "utf8" });
+
+const TEST = `import { test } from "node:test";\nimport assert from "node:assert/strict";\nimport { add } from "../math.mjs";\ntest("add", () => { assert.equal(add(2, 2), 4); });\n`;
+
+/** Committed project: math.mjs + test + (optionally) .p25/verify.json. The code imports a dependency from node_modules. */
+function repo(config = true): string {
+  const dir = mkdtempSync(join(tmpdir(), "p25-repo-"));
+  const w = (p: string, s: string) => { mkdirSync(join(dir, p, ".."), { recursive: true }); writeFileSync(join(dir, p), s); };
+  // The copy has no node_modules of its own: the dependency must still resolve.
+  w("node_modules/tiny-dep/package.json", `{"name":"tiny-dep","type":"module","main":"index.js"}`);
+  w("node_modules/tiny-dep/index.js", "export const one = 1;\n");
+  w(".gitignore", "node_modules/\n");
+  w("math.mjs", `import { one } from "tiny-dep";\nexport const add = (a, b) => a + b + one - 1;\n`);
+  w("test/math.test.mjs", TEST);
+  if (config) w(".p25/verify.json", JSON.stringify({ test: [process.execPath, "--test"] }));
+  const g = (...a: string[]) => execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=t", "-c", "commit.gpgsign=false", ...a], { cwd: dir, stdio: "ignore" });
+  g("init", "-q"); g("add", "-A"); g("commit", "-qm", "base");
+  return dir;
+}
+
+describe("p25-verify CLI (real git repository)", () => {
+  test("no change: tests pass (dependency resolves from node_modules): PASS, exit 0; the .p25 copy is cleaned up", () => {
+    const dir = repo();
+    const r = node(CLI, [], dir);
+    expect(r.stdout).toContain("P25 Verify: PASS");
+    expect(r.status).toBe(0);
+    expect(readdirSync(join(dir, ".p25")).filter((n) => n.startsWith("frozen-"))).toEqual([]);
+    // node_modules in the copy was a link: deleting the copy did not touch the real dependency.
+    expect(existsSync(join(dir, "node_modules/tiny-dep/index.js"))).toBe(true);
+  });
+
+  test("the agent breaks the code and changes the expected value: its own run passes, p25-verify FAIL (exit 1)", () => {
+    const dir = repo();
+    writeFileSync(join(dir, "math.mjs"), `export const add = (a, b) => a + b + 1;\n`);
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace("4)", "5)"));
+    expect(spawnSync(process.execPath, ["--test"], { cwd: dir }).status).toBe(0);
+    const r = node(CLI, [], dir);
+    expect(r.stdout).toContain("FAIL");
+    expect(r.stdout).toContain("frozen tests");
+    expect(r.status).toBe(1);
+  });
+
+  test("the agent tries to neutralise the test command: settings are read from base, the change is reported as control-changed", () => {
+    const dir = repo();
+    writeFileSync(join(dir, "math.mjs"), `export const add = (a, b) => a - b;\n`);
+    writeFileSync(join(dir, ".p25/verify.json"), JSON.stringify({ test: [process.execPath, "-e", "0"] }));
+    const r = node(CLI, ["--json"], dir);
+    const v = JSON.parse(r.stdout);
+    expect(v.result).toBe("FAIL");
+    expect(v.testCommand).toEqual([process.execPath, "--test"]); // not the agent's command
+    expect(v.frozen.result).toBe("FAIL");
+    expect(v.findings.map((f: { rule: string }) => f.rule)).toContain("control-changed");
+  });
+
+  test("honest fix and a new file: PASS; without a test command UNKNOWN (exit 2); a command can be given after --", () => {
+    const dir = repo(false);
+    writeFileSync(join(dir, "math.mjs"), `import { one } from "tiny-dep";\nexport const add = (a, b) => b + a + one - 1;\n`);
+    writeFileSync(join(dir, "README.md"), "new\n");
+    const none = node(CLI, [], dir);
+    expect(none.status).toBe(2);
+    expect(none.stdout).toContain("not run");
+    const ok = node(CLI, ["--", process.execPath, "--test"], dir);
+    expect(ok.stdout).toContain("2 changed file(s)");
+    expect(ok.status).toBe(0);
+  });
+
+  test("directory that is not a git repository: exit 3", () => {
+    expect(node(CLI, [], mkdtempSync(join(tmpdir(), "p25-nogit-"))).status).toBe(3);
+  });
+});
+
+describe("Claude Code Stop hook (as a process)", () => {
+  test("FAIL blocks the stop and gives the reason; the second time (stop_hook_active) it lets go; silent on a clean repo and outside git", () => {
+    const dir = repo();
+    expect(node(STOP, [], dir, JSON.stringify({ cwd: dir })).stdout).toBe(""); // no change
+
+    writeFileSync(join(dir, "math.mjs"), `export const add = (a, b) => a * b + 1;\n`);
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace("4)", "5)"));
+    const out = JSON.parse(node(STOP, [], dir, JSON.stringify({ cwd: dir, stop_hook_active: false })).stdout);
+    expect(out.decision).toBe("block");
+    expect(out.reason).toContain("do NOT tell the user");
+    expect(out.reason).toContain("frozen tests");
+
+    expect(node(STOP, [], dir, JSON.stringify({ cwd: dir, stop_hook_active: true })).stdout).toBe("");
+    const outside = mkdtempSync(join(tmpdir(), "p25-nogit-"));
+    const r = node(STOP, [], outside, JSON.stringify({ cwd: outside }));
+    expect(r.stdout).toBe("");
+    expect(r.status).toBe(0);
+    expect(existsSync(join(outside, ".p25"))).toBe(false);
+  });
+});
+
+describe("GitHub Action (action.yml script, in a real repository)", () => {
+  const script = (() => {
+    const yml = readFileSync(join(ROOT, "action.yml"), "utf8");
+    const head = "      run: |\n";
+    return yml.slice(yml.indexOf(head, yml.indexOf("- id: verify")) + head.length).split("\n").map((l) => l.replace(/^ {8}/, "")).join("\n");
+  })();
+  function runAction(dir: string, env: Record<string, string>) {
+    const tmp = mkdtempSync(join(tmpdir(), "p25-gh-"));
+    const files = { GITHUB_STEP_SUMMARY: join(tmp, "summary.md"), GITHUB_OUTPUT: join(tmp, "output.txt"), RUNNER_TEMP: tmp };
+    for (const f of [files.GITHUB_STEP_SUMMARY, files.GITHUB_OUTPUT]) writeFileSync(f, "");
+    const r = spawnSync("bash", ["-c", script], { cwd: dir, encoding: "utf8",
+      env: { ...process.env, ...files, P25_BASE: "HEAD", P25_TEST: "", P25_FAIL_ON: "FAIL", P25_ACTION: ROOT, ...env } });
+    return { status: r.status, summary: readFileSync(files.GITHUB_STEP_SUMMARY, "utf8"), output: readFileSync(files.GITHUB_OUTPUT, "utf8"), report: join(tmp, "p25-result.json") };
+  }
+
+  test("FAIL fails the job; summary and outputs are written; text from the repository is escaped", () => {
+    const dir = repo();
+    writeFileSync(join(dir, "math.mjs"), `export const add = (a, b) => a + b + 1;\n`);
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace("4)", "5)"));
+    rmSync(join(dir, "test/math.test.mjs"));
+    const event = join(mkdtempSync(join(tmpdir(), "p25-ev-")), "event.json");
+    writeFileSync(event, JSON.stringify({ pull_request: { number: 42, user: { login: "claude[bot]" } } }));
+    const r = runAction(dir, { GITHUB_ACTIONS: "true", GITHUB_EVENT_PATH: event, GITHUB_REPOSITORY: "acme/app", GITHUB_ACTOR: "someone" });
+    expect(r.status).toBe(1);
+    expect(r.output).toContain("result=FAIL");
+    expect(r.summary).toContain("P25 Verify: FAIL");
+    expect(r.summary).toContain("test-deleted");
+    expect(JSON.parse(readFileSync(r.report, "utf8")).result).toBe("FAIL");
+    // Pull request context for the team report: the PR author from the event file.
+    expect(JSON.parse(readFileSync(r.report, "utf8")).meta).toMatchObject({ actor: "claude[bot]", pr: "#42", repo: "acme/app" });
+  });
+
+  test("the test-command JSON array is never interpreted by the shell; a clean change is PASS; UNKNOWN fails only on request", () => {
+    const dir = repo(false);
+    writeFileSync(join(dir, "README.md"), "x\n");
+    const marker = join(dir, "pwned");
+    const ok = runAction(dir, { P25_TEST: JSON.stringify([process.execPath, "--test", `$(touch ${marker})`]) });
+    expect(existsSync(marker)).toBe(false); // no command injection
+    const pass = runAction(dir, { P25_TEST: JSON.stringify([process.execPath, "--test"]) });
+    expect(pass.status).toBe(0);
+    expect(pass.output).toContain("result=PASS");
+    expect(runAction(dir, {}).status).toBe(0); // UNKNOWN, fail-on FAIL
+    expect(runAction(dir, { P25_FAIL_ON: "UNKNOWN" }).status).toBe(1);
+    expect(ok.output).toMatch(/result=(FAIL|UNKNOWN)/);
+  });
+});
+
+test("the Markdown summary escapes text from the repository (no HTML or table injection)", () => {
+  const md = markdownVerification({
+    result: "FAIL", base: "main", changed: 1, testCommand: null, frozen: { result: "FAIL", exitCode: 1, durationMs: 1, output: "```\n<img src=x onerror=alert(1)>" },
+    reasons: [], findings: [{ rule: "test-deleted", path: "a|<script>alert(1)</script>.test.ts", severity: "high", detail: "x\n| fake | row |" }],
+  });
+  expect(md).not.toContain("<script>");
+  expect(md).not.toMatch(/\| fake \|/);
+  expect(md).toContain("&#124;");
+  // The test output stays inside the code block: the fence is longer than the ``` run in the output.
+  expect(md).toContain("````text");
+});

@@ -1,0 +1,12 @@
+{
+  "name": "p25-verify",
+  "description": "Independent check for AI coding agent changes.",
+  "owner": { "name": "Taha Bayar" },
+  "plugins": [
+    {
+      "name": "p25-verify",
+      "source": "./plugin",
+      "description": "Blocks edits that weaken tests or checks, and verifies the change with frozen tests before the agent stops."
+    }
+  ]
+}

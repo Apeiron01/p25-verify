@@ -1,0 +1,1 @@
+{ "test": ["node", "node_modules/vitest/vitest.mjs", "run"], "timeoutMs": 300000 }

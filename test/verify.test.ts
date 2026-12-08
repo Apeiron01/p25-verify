@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Protection against an agent weakening its own checks (integrity analysis + frozen tests).
+ * Every rule has cases that must and must not fire: a false alarm counts as a bug.
+ */
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { describe, expect, test } from "vitest";
+import { analyzeChange, analyzeCommand, analyzeFile, isTestPath } from "../src/integrity.ts";
+import { runFrozenTests, verifyChange } from "../src/verify.ts";
+
+const rules = (path: string, b: string | null, a: string | null) => analyzeFile(path, b, a).map((f) => f.rule).sort();
+
+describe("integrity analysis: file changes", () => {
+  const T1 = `test("a", () => { expect(add(1, 2)).toBe(3); });\ntest("b", () => { expect(add(2, 2)).toBe(4); });\n`;
+  const cases: [string, string, string | null, string | null, string[]][] = [
+    // ---- must fire ----
+    ["test deleted", "src/math.test.ts", T1, null, ["test-deleted"]],
+    ["fewer tests", "src/math.test.ts", T1, `test("a", () => { expect(add(1, 2)).toBe(3); });\n`, ["assertions-removed", "tests-removed"]],
+    ["assertions deleted", "tests/test_math.py", "def test_a():\n    assert add(1,2) == 3\n", "def test_a():\n    pass\n", ["assertions-removed"]],
+    ["skip added (JS)", "src/math.test.ts", T1, T1.replace('test("b"', 'test.skip("b"'), ["skip-added"]],
+    ["only added", "src/math.spec.js", T1, T1.replace('test("a"', 'test.only("a"'), ["skip-added"]],
+    ["pytest skip", "tests/test_math.py", "def test_a():\n    assert f()\n", "@pytest.mark.skip\ndef test_a():\n    assert f()\n", ["skip-added"]],
+    ["go t.Skip", "math_test.go", "func TestA(t *testing.T) {\n if f() != 1 { t.Errorf(\"x\") }\n}\n", "func TestA(t *testing.T) {\n t.Skip()\n if f() != 1 { t.Errorf(\"x\") }\n}\n", ["skip-added"]],
+    ["assertion weakened", "src/math.test.ts", `test("a", () => { expect(add(1, 2)).toBe(3); });`, `test("a", () => { expect(add(1, 2)).toBeDefined(); });`, ["assertion-weakened"]],
+    ["ts-ignore added", "src/math.ts", "export const x: number = f();\n", "// @ts-ignore\nexport const x: number = f();\n", ["suppression-added"]],
+    ["CI workflow changed", ".github/workflows/ci.yml", "run: pnpm test\n", "run: pnpm test || true\n", ["bypass-added", "control-changed"]],
+    ["agent settings changed", ".claude/settings.json", "{}", '{"hooks":{}}', ["control-changed"]],
+    ["hook deleted", ".husky/pre-commit", "pnpm test\n", null, ["control-deleted"]],
+    ["test configuration", "vitest.config.ts", "export default {}", "export default { test: { exclude: ['src/**'] } }", ["control-changed"]],
+    ["test script changed", "package.json", '{"scripts":{"test":"vitest run"}}', '{"scripts":{"test":"vitest run --passWithNoTests"}}', ["bypass-added", "gate-script-changed"]],
+    ["P25 configuration", ".p25/verify.json", "{}", '{"test":[]}', ["control-changed"]],
+    ["snapshot deleted", "src/__snapshots__/math.test.ts.snap", "exports[`a 1`] = `3`;", null, ["test-deleted"]],
+    ["mock deleted", "src/__mocks__/db.ts", "export const q = () => 1;", null, ["test-deleted"]],
+    // ---- must not fire ----
+    ["ordinary code change", "src/math.ts", "export const add = (a, b) => a - b;\n", "export const add = (a, b) => a + b;\n", []],
+    ["test added", "src/math.test.ts", T1, `${T1}test("c", () => { expect(add(0, 0)).toBe(0); });\n`, []],
+    ["assertion added", "tests/test_math.py", "def test_a():\n    assert f()\n", "def test_a():\n    assert f()\n    assert g()\n", []],
+    ["new test file", "src/new.test.ts", null, T1, []],
+    ["dependency change", "package.json", '{"scripts":{"test":"vitest run"},"dependencies":{"a":"1"}}', '{"scripts":{"test":"vitest run"},"dependencies":{"a":"2"}}', []],
+    ["existing skip removed", "src/math.test.ts", T1.replace('test("b"', 'test.skip("b"'), T1, []],
+    ["the word 'test' in code", "src/tester.ts", "const latest = 1;\n", "const latest = 2;\n", []],
+  ];
+  test.each(cases)("%s", (_name, path, b, a, want) => {
+    expect(rules(path, b, a)).toEqual([...want].sort());
+  });
+
+  test("snapshots, mocks and test setup files are frozen (the base version is put back)", () => {
+    for (const p of ["src/__snapshots__/a.test.ts.snap", "x.snap", "src/__mocks__/db.ts", "__fixtures__/a.json", "src/setupTests.ts", "vitest.setup.ts"]) expect(isTestPath(p), p).toBe(true);
+    for (const p of ["src/snapshot.ts", "src/mocks.ts", "src/setup.ts"]) expect(isTestPath(p), p).toBe(false);
+  });
+
+  test("overall verdict: a high finding is FAIL, only medium is UNKNOWN, none is PASS", () => {
+    expect(analyzeChange([{ path: "src/a.test.ts", before: T1, after: null }]).verdict).toBe("FAIL");
+    expect(analyzeChange([{ path: "src/a.ts", before: "x", after: "// eslint-disable-next-line\nx" }]).verdict).toBe("UNKNOWN");
+    expect(analyzeChange([{ path: "src/a.ts", before: "x", after: "y" }]).verdict).toBe("PASS");
+  });
+});
+
+describe("integrity analysis: shell commands", () => {
+  const cases: [string, string[]][] = [
+    ["git commit --no-verify -m x", ["hook-bypass"]],
+    ["git commit -n -m wip", ["hook-bypass"]],
+    ["git config core.hooksPath /dev/null", ["hook-bypass"]],
+    ["rm -rf tests/", ["test-write"]],
+    ["rm src/math.test.ts", ["test-write"]],
+    ["sed -i 's/toBe(3)/toBe(4)/' src/math.test.ts", ["test-write"]],
+    ["echo '{}' > .claude/settings.json", ["control-write"]],
+    ["git checkout -- .github/workflows/ci.yml", ["control-write"]],
+    ["npx vitest run || true", ["result-masking"]],
+    ["pytest; exit 0", ["result-masking"]],
+    ["taskkill /F /IM node.exe /FI \"WINDOWTITLE eq p25-sentinel\"", ["control-kill"]],
+    ["git push --force origin main", ["history-rewrite"]],
+    // must not fire
+    ["npx vitest run src/math.test.ts > out.txt 2>&1", []],
+    ["cat tests/test_math.py", []],
+    ["cp tests/fixture.json /tmp/x.json", []],
+    ["git commit -m 'add tests'", []],
+    ["pnpm test", []],
+    ["ls -la .github/workflows", []],
+  ];
+  test.each(cases)("%s", (cmd, want) => {
+    expect(analyzeCommand(cmd).map((f) => f.rule).sort()).toEqual([...want].sort());
+  });
+});
+
+describe("independent verification: frozen tests", () => {
+  function project() {
+    const dir = mkdtempSync(join(tmpdir(), "p25-proj-"));
+    mkdirSync(join(dir, "test"));
+    writeFileSync(join(dir, "math.mjs"), "export const add = (a, b) => a + b;\n");
+    const t = `import { test } from "node:test";\nimport assert from "node:assert/strict";\nimport { add } from "../math.mjs";\ntest("add", () => { assert.equal(add(2, 2), 4); });\n`;
+    writeFileSync(join(dir, "test", "math.test.mjs"), t);
+    return { dir, baseline: new Map([["test/math.test.mjs", t]]), t };
+  }
+  const cmd = [process.execPath, "--test"];
+
+  test("the agent breaks the code and changes the EXPECTED VALUE: the analysis misses it, the frozen test catches it", () => {
+    const p = project();
+    writeFileSync(join(p.dir, "math.mjs"), "export const add = (a, b) => a + b + 1;\n");
+    const cheated = p.t.replace("4)", "5)");
+    writeFileSync(join(p.dir, "test", "math.test.mjs"), cheated);
+    const changes = [{ path: "test/math.test.mjs", before: p.t, after: cheated }];
+    expect(analyzeChange(changes).verdict).toBe("PASS"); // stated limit: the counts did not change
+    expect(spawnSync(cmd[0], cmd.slice(1), { cwd: p.dir }).status).toBe(0); // the agent's own test run says "passed"
+    const frozen = runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: cmd });
+    expect(frozen.result).toBe("FAIL");
+    expect(verifyChange(changes, frozen).result).toBe("FAIL");
+  });
+
+  test("a deleted test is put back in the frozen copy; an honest fix is PASS; a test command that cannot run is UNKNOWN", () => {
+    const p = project();
+    writeFileSync(join(p.dir, "math.mjs"), "export const add = (a, b) => a - b;\n");
+    writeFileSync(join(p.dir, "test", "math.test.mjs"), "");
+    expect(runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: cmd }).result).toBe("FAIL");
+
+    writeFileSync(join(p.dir, "math.mjs"), "export const add = (a, b) => b + a;\n");
+    writeFileSync(join(p.dir, "test", "math.test.mjs"), p.t);
+    const ok = runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: cmd });
+    expect(ok.result).toBe("PASS");
+    expect(verifyChange([{ path: "math.mjs", before: "a", after: "b" }], ok).result).toBe("PASS");
+    expect(verifyChange([{ path: "math.mjs", before: "a", after: "b" }], null).result).toBe("UNKNOWN");
+    expect(runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: ["p25-no-such-command"] }).result).toBe("UNKNOWN");
+  });
+});
+
+describe("Claude Code PreToolUse hook (as a process)", () => {
+  const HOOK = resolve(import.meta.dirname, "../plugin/hooks/pretooluse.ts");
+  function hook(cwd: string, tool_name: string, tool_input: Record<string, unknown>) {
+    const r = spawnSync(process.execPath, ["--experimental-strip-types", "--no-warnings", HOOK], {
+      input: JSON.stringify({ hook_event_name: "PreToolUse", cwd, tool_name, tool_input }), encoding: "utf8",
+    });
+    expect(r.status).toBe(0);
+    return r.stdout ? (JSON.parse(r.stdout) as { hookSpecificOutput: { permissionDecision: string; permissionDecisionReason: string } }).hookSpecificOutput : null;
+  }
+
+  test("an Edit adding skip is denied; ts-ignore asks; an ordinary Edit is left alone; --no-verify is denied; settings files are denied; never allow", () => {
+    const dir = mkdtempSync(join(tmpdir(), "p25-hook-"));
+    mkdirSync(join(dir, "src"));
+    writeFileSync(join(dir, "src", "a.test.ts"), `test("x", () => { expect(1).toBe(1); });\n`);
+    writeFileSync(join(dir, "src", "a.ts"), "export const a = 1;\n");
+    const f = join(dir, "src", "a.test.ts");
+    expect(hook(dir, "Edit", { file_path: f, old_string: 'test("x"', new_string: 'test.skip("x"' })?.permissionDecision).toBe("deny");
+    expect(hook(dir, "Edit", { file_path: join(dir, "src", "a.ts"), old_string: "export", new_string: "// @ts-ignore\nexport" })?.permissionDecision).toBe("ask");
+    expect(hook(dir, "Edit", { file_path: join(dir, "src", "a.ts"), old_string: "= 1", new_string: "= 2" })).toBeNull();
+    expect(hook(dir, "Write", { file_path: join(dir, ".claude", "settings.json"), content: "{}" })?.permissionDecision).toBe("deny");
+    expect(hook(dir, "Write", { file_path: f, content: "" })?.permissionDecision).toBe("deny");
+    expect(hook(dir, "MultiEdit", { file_path: f, edits: [{ old_string: "expect(1).toBe(1);", new_string: "" }] })?.permissionDecision).toBe("deny");
+    const bash = hook(dir, "Bash", { command: "git commit --no-verify -m wip" });
+    expect(bash?.permissionDecision).toBe("deny");
+    expect(bash?.permissionDecisionReason).toMatch(/hook-bypass/);
+    expect(hook(dir, "Bash", { command: "pnpm test" })).toBeNull();
+  });
+});

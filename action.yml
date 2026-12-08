@@ -1,0 +1,67 @@
+# SPDX-License-Identifier: Apache-2.0
+name: P25 Verify
+description: >
+  Independent check for AI coding agent changes: flags weakened tests, CI or agent
+  settings, and runs the pre-change tests against the new code.
+author: Kionel
+branding: { icon: shield, color: gray-dark }
+inputs:
+  base:
+    description: Git ref to compare against. Default is the pull request base branch.
+    required: false
+    default: ""
+  test-command:
+    description: >
+      Test command as a JSON array, e.g. ["node","node_modules/vitest/vitest.mjs","run"].
+      Prefer .p25/verify.json committed on the base branch: then the change under review cannot alter it.
+    required: false
+    default: ""
+  fail-on:
+    description: "FAIL (default) or UNKNOWN: which verdicts fail the job."
+    required: false
+    default: FAIL
+outputs:
+  result:
+    description: PASS, FAIL or UNKNOWN
+    value: ${{ steps.verify.outputs.result }}
+  report:
+    description: Path of the JSON result
+    value: ${{ steps.verify.outputs.report }}
+runs:
+  using: composite
+  steps:
+    # The verifier needs Node 22.6+ (type stripping). Node is installed only if the job does not
+    # already have it, so the project's own Node version stays in charge of its tests.
+    - id: node
+      shell: bash
+      run: |
+        ok=$(node -e 'const [a,b]=process.versions.node.split(".").map(Number); console.log(a>22||(a===22&&b>=6))' 2>/dev/null || echo false)
+        echo "ok=$ok" >> "$GITHUB_OUTPUT"
+    - if: steps.node.outputs.ok != 'true'
+      uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with: { node-version: 24 }
+    - id: verify
+      shell: bash
+      env:
+        P25_BASE: ${{ inputs.base || format('origin/{0}', github.base_ref) }}
+        P25_TEST: ${{ inputs.test-command }}
+        P25_FAIL_ON: ${{ inputs.fail-on }}
+        P25_ACTION: ${{ github.action_path }}
+      run: |
+        # Inputs arrive through env and are never interpreted by the shell (no command injection).
+        report="$RUNNER_TEMP/p25-result.json"
+        args=(--base "$P25_BASE" --json-out "$report" --markdown "$GITHUB_STEP_SUMMARY")
+        if [ -n "$P25_TEST" ]; then
+          mapfile -t cmd < <(node -e 'for (const a of JSON.parse(process.env.P25_TEST)) console.log(a)')
+          args+=(-- "${cmd[@]}")
+        fi
+        set +e
+        node --experimental-strip-types --no-warnings "$P25_ACTION/src/cli.ts" "${args[@]}"
+        code=$?
+        set -e
+        result=$(node -e 'console.log(require(process.argv[1]).result)' "$report" 2>/dev/null || echo ERROR)
+        echo "result=$result" >> "$GITHUB_OUTPUT"
+        echo "report=$report" >> "$GITHUB_OUTPUT"
+        if [ "$code" -ge 3 ]; then exit "$code"; fi
+        if [ "$result" = "FAIL" ]; then exit 1; fi
+        if [ "$result" = "UNKNOWN" ] && [ "$P25_FAIL_ON" = "UNKNOWN" ]; then exit 1; fi
