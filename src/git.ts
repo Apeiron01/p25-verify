@@ -25,6 +25,10 @@ export interface VerifyConfig {
   run?: "always" | "commit";
   /** A file the test run needs free (Unity: "Game/Temp/UnityLockfile"). Held by another process: the tests are not run. */
   lock?: string;
+  /** Linked into the frozen copy instead of copied (Unity: "Game/Library"); relative paths, forward slashes. */
+  share?: string[];
+  /** Left out of the frozen copy (raw art, captures); relative paths, forward slashes. */
+  omit?: string[];
 }
 
 const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 512 << 20, stdio: ["ignore", "pipe", "pipe"] });
@@ -201,7 +205,7 @@ export function verifyRepo(dir: string, o: { base?: string; test?: string[]; tim
     if (cfg?.run === "commit" && existsSync(mark) && readFileSync(mark, "utf8").trim() === head) testsSkipped = `already passed at ${head.slice(0, 8)} (run: commit)`;
     else if (cfg?.lock && held(join(root, cfg.lock))) testsSkipped = `${cfg.lock} is held by another process`;
   }
-  const frozen = test && !testsSkipped ? runFrozenTests({ projectDir: root, baseline, command: test, timeoutMs: o.timeoutMs ?? cfg?.timeoutMs }) : null;
+  const frozen = test && !testsSkipped ? runFrozenTests({ projectDir: root, baseline, command: test, timeoutMs: o.timeoutMs ?? cfg?.timeoutMs, share: cfg?.share, omit: cfg?.omit }) : null;
   if (frozen?.result === "PASS" && cfg?.run === "commit") writeFileSync(join(p25Dir(root), "frozen-head"), head + "\n");
   const code = changes.filter((c) => CODE.test(c.path) || isTestPath(c.path)).length;
   return { ...verifyChange(changes, frozen), base, changed: changes.length, code, testCommand: test, testsSkipped };

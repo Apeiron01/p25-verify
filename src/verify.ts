@@ -16,8 +16,8 @@
  * user's account; in CI it runs on the runner. Use an isolated runner or container.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
-import { basename, delimiter, dirname, join, relative } from "node:path";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { basename, delimiter, dirname, join, relative, sep } from "node:path";
 import { analyzeChange, type FileChange, type Finding, type Verdict } from "./integrity.ts";
 
 export interface FrozenRun {
@@ -32,7 +32,11 @@ export interface FrozenRun {
  * A test the agent deleted is put back and a test it edited is restored; NEW tests the
  * agent added stay (an extra test does no harm).
  */
-export function runFrozenTests(o: { projectDir: string; baseline: Map<string, string>; command: string[]; timeoutMs?: number }): FrozenRun {
+/**
+ * `share`: directories linked into the copy instead of copied (a game engine's import cache). `omit`: not copied at all
+ * (raw art, review captures). Both are paths relative to the project, with forward slashes.
+ */
+export function runFrozenTests(o: { projectDir: string; baseline: Map<string, string>; command: string[]; timeoutMs?: number; share?: string[]; omit?: string[] }): FrozenRun {
   const scratch = join(o.projectDir, ".p25");
   mkdirSync(scratch, { recursive: true });
   const work = mkdtempSync(join(scratch, "frozen-"));
@@ -42,10 +46,13 @@ export function runFrozenTests(o: { projectDir: string; baseline: Map<string, st
     // `.git` and `.p25` are skipped: the copy must not copy itself, and P25 state is not exposed to the agent's code.
     // cpSync refuses a destination inside the source regardless of the filter, so top-level entries are copied one by one.
     const deps: string[] = [];
+    const share = new Set(o.share ?? []), omit = new Set(o.omit ?? []);
     const filter = (src: string) => {
       const name = basename(src);
-      if (name === "node_modules") deps.push(src);
-      return name !== "node_modules" && name !== ".git";
+      const rel = relative(o.projectDir, src).split(sep).join("/");
+      if (omit.has(rel)) return false;
+      if (name === "node_modules" || share.has(rel)) { if (existsSync(src)) deps.push(src); return false; }
+      return name !== ".git";
     };
     for (const name of readdirSync(o.projectDir)) {
       if (name === ".git" || name === ".p25") continue;

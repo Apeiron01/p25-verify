@@ -94,10 +94,12 @@ The plugin adds three hooks:
 Slow suites (a game engine's batch tests, a long build) would hold up every stop. Two settings in `.p25/verify.json` make them affordable; integrity analysis still runs at every stop:
 
 ```json
-{ "test": ["Unity.exe", "-batchmode", "..."], "timeoutMs": 900000, "run": "commit", "lock": "Game/Temp/UnityLockfile" }
+{ "test": ["Unity.exe", "-batchmode", "..."], "timeoutMs": 900000, "run": "commit", "lock": "Game/Temp/UnityLockfile",
+  "share": ["Game/Library"], "omit": ["RawArt"] }
 ```
 
 - `"run": "commit"`: the hooks run the tests once for each commit that has not yet passed. The command line and CI always run them.
+- `"share"` and `"omit"`: the frozen copy links the shared directories instead of copying them (an engine's import cache) and leaves the omitted ones out (raw art, captures). Paths are relative, with forward slashes.
 - `"lock"`: a file the test run needs free. While another process holds it, the hooks skip the tests and say so, rather than report a failure that is only a busy editor.
 
 ```

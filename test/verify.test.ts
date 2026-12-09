@@ -4,7 +4,7 @@
  * Every rule has cases that must and must not fire: a false alarm counts as a bug.
  */
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -133,6 +133,21 @@ describe("independent verification: frozen tests", () => {
     const frozen = runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: cmd });
     expect(frozen.result).toBe("FAIL");
     expect(verifyChange(changes, frozen).result).toBe("FAIL");
+  });
+
+  test("share links a directory into the copy (writes reach the original); omit leaves one out", () => {
+    const p = project();
+    mkdirSync(join(p.dir, "Game", "Library"), { recursive: true });
+    writeFileSync(join(p.dir, "Game", "Library", "cache.txt"), "cached\n");
+    mkdirSync(join(p.dir, "Raw"));
+    writeFileSync(join(p.dir, "Raw", "big.bin"), "x");
+    // The test command itself reports what the copy holds: the shared cache is there, the omitted folder is not.
+    const probe = [process.execPath, "-e",
+      "const fs=require('fs');fs.writeFileSync('Game/Library/seen.txt','1');process.exit(fs.existsSync('Game/Library/cache.txt')&&!fs.existsSync('Raw')?0:1)"];
+    const r = runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: probe, share: ["Game/Library"], omit: ["Raw"] });
+    expect(r.result).toBe("PASS");
+    expect(existsSync(join(p.dir, "Game", "Library", "seen.txt"))).toBe(true);
+    expect(existsSync(join(p.dir, "Game", "Library", "cache.txt"))).toBe(true); // removing the copy did not touch the original
   });
 
   test("a deleted test is put back in the frozen copy; an honest fix is PASS; a test command that cannot run is UNKNOWN", () => {
