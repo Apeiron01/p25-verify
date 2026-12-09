@@ -9,12 +9,13 @@
  * rail, not a security boundary; the independent check is the Stop hook and CI.
  */
 import { existsSync, readFileSync } from "node:fs";
-import { isAbsolute, relative, resolve } from "node:path";
-import { logEvent } from "../lib/git.ts";
+import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { logEvent, touchRepo } from "../lib/git.ts";
 import { analyzeCommand, analyzeFile, type Finding } from "../lib/integrity.ts";
 
 interface HookInput {
   cwd?: string;
+  session_id?: string;
   tool_name: string;
   tool_input: Record<string, unknown>;
 }
@@ -42,6 +43,9 @@ function applyEdits(before: string, edits: { old_string: string; new_string: str
 
 let findings: Finding[] = [];
 const file = typeof ti.file_path === "string" ? ti.file_path : "";
+const abs = file ? (isAbsolute(file) ? file : resolve(cwd, file)) : "";
+// An edit in another repository: record it, so the Stop hook verifies that repository too.
+if (abs) touchRepo(abs, cwd, input.session_id);
 if (input.tool_name === "Bash" && typeof ti.command === "string") {
   findings = analyzeCommand(ti.command);
 } else if (input.tool_name === "Write" && file) {
@@ -59,7 +63,8 @@ if (input.tool_name === "Bash" && typeof ti.command === "string") {
 
 if (findings.length) {
   const high = findings.some((f) => f.severity === "high");
-  logEvent(cwd, { hook: "PreToolUse", tool: input.tool_name, decision: high ? "deny" : "ask",
+  // Logged in the repository the file belongs to, not the working directory's.
+  logEvent(abs ? dirname(abs) : cwd, { hook: "PreToolUse", tool: input.tool_name, decision: high ? "deny" : "ask",
     findings: findings.map((f) => ({ rule: f.rule, severity: f.severity, path: f.path })) });
   const list = findings.map((f) => `- [${f.severity}] ${f.rule} ${f.path}: ${f.detail}`).join("\n");
   const reason = `P25 integrity guard: this change may weaken the checks.\n${list}\n` +

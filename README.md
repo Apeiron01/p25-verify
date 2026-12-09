@@ -88,6 +88,17 @@ The plugin adds three hooks:
 - **PreToolUse:** checks each Edit, Write and Bash call. A high finding is denied, a medium finding asks you. It never answers "allow", so it cannot loosen your permission settings.
 - **SessionStart:** records the commit the session started at, under `.p25/session-base`.
 - **Stop:** before the agent finishes, runs the verification against that commit. On FAIL the agent is told what failed and asked to fix the code, not the tests. It nudges once, so it cannot trap the agent in a loop.
+- **Other repositories:** an Edit or Write in another repository (an absolute path outside the working directory) records that repository's commit at the first edit, and Stop verifies it as well.
+- **Local log:** every Stop writes one line to `.p25/events.jsonl` (result, changed files, how many of them are code, finding rules and paths; never content), a clean one too, so an empty log means the hook did not run.
+
+Slow suites (a game engine's batch tests, a long build) would hold up every stop. Two settings in `.p25/verify.json` make them affordable; integrity analysis still runs at every stop:
+
+```json
+{ "test": ["Unity.exe", "-batchmode", "..."], "timeoutMs": 900000, "run": "commit", "lock": "Game/Temp/UnityLockfile" }
+```
+
+- `"run": "commit"`: the hooks run the tests once for each commit that has not yet passed. The command line and CI always run them.
+- `"lock"`: a file the test run needs free. While another process holds it, the hooks skip the tests and say so, rather than report a failure that is only a busy editor.
 
 ```
 claude plugin marketplace add Apeiron01/p25-verify

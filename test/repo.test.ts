@@ -8,7 +8,7 @@ import { describe, expect, test, vi } from "vitest";
 
 // Every test starts real git and node processes; under parallel load the default 5 s is not enough (observed: 5.9 s).
 vi.setConfig({ testTimeout: 30_000 });
-import { markdownVerification } from "../src/git.ts";
+import { markdownVerification, verifyRepo } from "../src/git.ts";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CLI = join(ROOT, "src/cli.ts");
@@ -158,8 +158,10 @@ describe("Claude Code Stop hook (as a process)", () => {
     expect(out.reason).toContain("frozen tests");
     // The decision is logged locally (rules and paths, no content) and kept out of git status.
     const events = readFileSync(join(dir, ".p25/events.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-    expect(events).toHaveLength(1);
-    expect(events[0]).toMatchObject({ hook: "Stop", result: "FAIL", frozen: "FAIL" });
+    // The clean stop is recorded too (0.1.6): an empty log means the hook never ran.
+    expect(events).toHaveLength(2);
+    expect(events[0]).toMatchObject({ hook: "Stop", changed: 0 });
+    expect(events[1]).toMatchObject({ hook: "Stop", result: "FAIL", frozen: "FAIL", code: 2 });
     expect(JSON.stringify(events)).not.toContain("a * b");
     expect(execFileSync("git", ["status", "--porcelain", ".p25"], { cwd: dir, encoding: "utf8" })).toBe("");
 
@@ -168,6 +170,65 @@ describe("Claude Code Stop hook (as a process)", () => {
     const r = node(STOP, [], outside, JSON.stringify({ cwd: outside }));
     expect(r.stdout).toBe("");
     expect(r.status).toBe(0);
+    expect(existsSync(join(outside, ".p25"))).toBe(false);
+  });
+});
+
+describe("0.1.6: slow suites, code count, edits in other repositories", () => {
+  const commitAll = (dir: string, msg: string) => {
+    const g = (...a: string[]) => execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=t", "-c", "commit.gpgsign=false", ...a], { cwd: dir, stdio: "ignore" });
+    g("add", "-A"); g("commit", "-qm", msg);
+  };
+
+  test("run: commit: the hook runs the tests once per passing commit; a new commit runs them again; the CLI always runs them", () => {
+    const dir = repo();
+    writeFileSync(join(dir, ".p25/verify.json"), JSON.stringify({ test: [process.execPath, "--test"], run: "commit" }));
+    commitAll(dir, "slow suite");
+    const first = verifyRepo(dir, { hook: true });
+    expect(first.frozen?.result).toBe("PASS");
+    const second = verifyRepo(dir, { hook: true });
+    expect(second.frozen).toBeNull();
+    expect(second.testsSkipped).toContain("run: commit");
+    expect(verifyRepo(dir).frozen?.result).toBe("PASS");
+    writeFileSync(join(dir, "notes.md"), "x\n");
+    commitAll(dir, "next");
+    expect(verifyRepo(dir, { hook: true }).frozen?.result).toBe("PASS");
+  });
+
+  test("a failing run is not remembered: the next stop at the same commit runs the tests again", () => {
+    const dir = repo();
+    writeFileSync(join(dir, ".p25/verify.json"), JSON.stringify({ test: [process.execPath, "--test"], run: "commit" }));
+    commitAll(dir, "slow suite");
+    writeFileSync(join(dir, "math.mjs"), `export const add = (a, b) => a - b;\n`);
+    expect(verifyRepo(dir, { hook: true }).frozen?.result).toBe("FAIL");
+    expect(verifyRepo(dir, { hook: true }).frozen?.result).toBe("FAIL");
+  });
+
+  test("changed counts every file, code only code, tests and check settings", () => {
+    const dir = repo();
+    writeFileSync(join(dir, "math.mjs"), `export const add = (a, b) => a + b;\n`);
+    writeFileSync(join(dir, "readme.md"), "x\n");
+    writeFileSync(join(dir, "level.asset"), "%YAML 1.1\n");
+    const v = verifyRepo(dir);
+    expect(v.changed).toBe(3);
+    expect(v.code).toBe(1);
+  });
+
+  test("an edit in another repository is recorded by PreToolUse and verified by Stop, even from outside any repository", () => {
+    const other = repo();
+    const outside = mkdtempSync(join(tmpdir(), "p25-nogit-"));
+    const session = `t${Date.now()}`;
+    const PRE = join(ROOT, "plugin/hooks/pretooluse.ts");
+    const target = join(other, "math.mjs");
+    const pre = node(PRE, [], outside, JSON.stringify({ cwd: outside, session_id: session, tool_name: "Write", tool_input: { file_path: target, content: "x" } }));
+    expect(pre.status).toBe(0);
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: other, encoding: "utf8" }).trim();
+    expect(readFileSync(join(other, ".p25/session-base"), "utf8").trim()).toBe(head);
+    writeFileSync(target, `export const add = (a, b) => a * b + 1;\n`);
+    writeFileSync(join(other, "test/math.test.mjs"), TEST.replace("4)", "5)"));
+    const out = JSON.parse(node(STOP, [], outside, JSON.stringify({ cwd: outside, session_id: session })).stdout);
+    expect(out.decision).toBe("block");
+    expect(existsSync(join(other, ".p25/events.jsonl"))).toBe(true);
     expect(existsSync(join(outside, ".p25"))).toBe(false);
   });
 });
@@ -221,7 +282,7 @@ describe("GitHub Action (action.yml script, in a real repository)", () => {
 
 test("the Markdown summary escapes text from the repository (no HTML or table injection)", () => {
   const md = markdownVerification({
-    result: "FAIL", base: "main", changed: 1, testCommand: null, frozen: { result: "FAIL", exitCode: 1, durationMs: 1, output: "```\n<img src=x onerror=alert(1)>" },
+    result: "FAIL", base: "main", changed: 1, code: 1, testCommand: null, testsSkipped: null, frozen: { result: "FAIL", exitCode: 1, durationMs: 1, output: "```\n<img src=x onerror=alert(1)>" },
     reasons: [], findings: [{ rule: "test-deleted", path: "a|<script>alert(1)</script>.test.ts", severity: "high", detail: "x\n| fake | row |" }],
   });
   expect(md).not.toContain("<script>");

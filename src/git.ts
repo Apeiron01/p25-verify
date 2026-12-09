@@ -10,13 +10,21 @@
  */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
 import { runFrozenTests, verifyChange, type Verification } from "./verify.ts";
 
 export interface VerifyConfig {
   test?: string[];
   timeoutMs?: number;
+  /**
+   * "commit": the hooks run the tests once per commit that has not yet passed, not at every stop (slow suites: a Unity
+   * batch run takes minutes and locks the project). The CLI always runs them. Integrity analysis runs at every stop either way.
+   */
+  run?: "always" | "commit";
+  /** A file the test run needs free (Unity: "Game/Temp/UnityLockfile"). Held by another process: the tests are not run. */
+  lock?: string;
 }
 
 const git = (cwd: string, args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8", maxBuffer: 512 << 20, stdio: ["ignore", "pipe", "pipe"] });
@@ -144,24 +152,66 @@ export function baseConfig(root: string, base: string): VerifyConfig | null {
 export interface RepoVerification extends Verification {
   base: string;
   changed: number;
+  /** Of the changed files, those that are code, tests or check settings (the rest are assets, data, docs). */
+  code: number;
   testCommand: string[] | null;
+  /** Why a configured test command did not run (run: commit, a held lock); null if it ran or none is configured. */
+  testsSkipped: string | null;
 }
 
-/** `test`, if given, overrides the command in the settings file (CLI). */
-export function verifyRepo(dir: string, o: { base?: string; test?: string[]; timeoutMs?: number } = {}): RepoVerification {
+/** Open for writing fails while another process holds the file (Windows: Unity's lock). ponytail: flock on Linux is not seen; check the process if that matters. */
+function held(file: string): boolean {
+  if (!existsSync(file)) return false;
+  try { closeSync(openSync(file, "r+")); return false; } catch { return true; }
+}
+
+/**
+ * Repositories the agent edits outside its working directory (absolute paths) are verified too. The first edit in a
+ * session records that repository's base, as SessionStart does for the working directory. List per session, in the temp dir.
+ */
+const touchedList = (session: string) => join(tmpdir(), `p25-touched-${session.replace(/[^\w-]/g, "") || "none"}`);
+export function touchRepo(file: string, cwd: string, session = ""): void {
+  let d = dirname(file);
+  while (!existsSync(d) && dirname(d) !== d) d = dirname(d);
+  let root: string;
+  try { root = repoRoot(d); } catch { return; }
+  let home = "";
+  try { home = repoRoot(cwd); } catch { /* the working directory is not a repository */ }
+  if (root === home) return;
+  const list = touchedList(session);
+  if (touchedRepos(session).includes(root)) return;
+  try { writeFileSync(join(p25Dir(root), "session-base"), git(root, ["rev-parse", "HEAD"]).trim() + "\n"); } catch { return; }
+  appendFileSync(list, root + "\n");
+}
+export const touchedRepos = (session = ""): string[] =>
+  existsSync(touchedList(session)) ? readFileSync(touchedList(session), "utf8").split("\n").filter(Boolean) : [];
+
+/** `test`, if given, overrides the command in the settings file (CLI). `hook`: called from a Claude Code hook, where `run: "commit"` and `lock` apply; the CLI (and CI) always run the tests. */
+export function verifyRepo(dir: string, o: { base?: string; test?: string[]; timeoutMs?: number; hook?: boolean } = {}): RepoVerification {
   const root = repoRoot(dir);
   const base = o.base ?? defaultBase(root);
   const cfg = baseConfig(root, base);
   const test = o.test?.length ? o.test : cfg?.test?.length ? cfg.test : null;
   const { changes, baseline } = gitChanges(root, base);
-  const frozen = test ? runFrozenTests({ projectDir: root, baseline, command: test, timeoutMs: o.timeoutMs ?? cfg?.timeoutMs }) : null;
-  return { ...verifyChange(changes, frozen), base, changed: changes.length, testCommand: test };
+  // `frozen-head` matches the frozen-* line of .p25/.gitignore: local state, never in git status.
+  const mark = join(root, ".p25", "frozen-head");
+  const head = git(root, ["rev-parse", "HEAD"]).trim();
+  let testsSkipped: string | null = null;
+  if (test && o.hook && !o.test?.length) {
+    if (cfg?.run === "commit" && existsSync(mark) && readFileSync(mark, "utf8").trim() === head) testsSkipped = `already passed at ${head.slice(0, 8)} (run: commit)`;
+    else if (cfg?.lock && held(join(root, cfg.lock))) testsSkipped = `${cfg.lock} is held by another process`;
+  }
+  const frozen = test && !testsSkipped ? runFrozenTests({ projectDir: root, baseline, command: test, timeoutMs: o.timeoutMs ?? cfg?.timeoutMs }) : null;
+  if (frozen?.result === "PASS" && cfg?.run === "commit") writeFileSync(join(p25Dir(root), "frozen-head"), head + "\n");
+  const code = changes.filter((c) => CODE.test(c.path) || isTestPath(c.path)).length;
+  return { ...verifyChange(changes, frozen), base, changed: changes.length, code, testCommand: test, testsSkipped };
 }
 
 export function formatVerification(v: RepoVerification): string {
-  const lines = [`P25 Verify: ${v.result}  (base ${v.base}, ${v.changed} changed file(s))`];
+  const lines = [`P25 Verify: ${v.result}  (base ${v.base}, ${v.changed} changed file(s), ${v.code} of them code)`];
   for (const f of v.findings) lines.push(`  [${f.severity}] ${f.rule} ${f.path}: ${f.detail}`);
   if (v.frozen) lines.push(`  frozen tests (${v.testCommand!.join(" ")}): ${v.frozen.result}, exit ${v.frozen.exitCode}, ${v.frozen.durationMs} ms`);
+  else if (v.testsSkipped) lines.push(`  frozen tests: not run now (${v.testsSkipped})`);
   else lines.push("  frozen tests: not run (no test command: .p25/verify.json or -- <command>)");
   for (const r of v.reasons) lines.push(`  reason: ${r}`);
   if (v.frozen && v.frozen.result !== "PASS") lines.push("  --- end of test output ---", v.frozen.output.trimEnd().split("\n").slice(-15).join("\n"));
