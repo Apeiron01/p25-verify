@@ -104,6 +104,14 @@ The hooks are guard rails for a cooperative agent. A determined agent can get pa
 
 It uses only the Node standard library. There are no runtime dependencies.
 
+## Paper
+
+The method and the benchmark are described in a technical report:
+
+Bayar, T. (2026). *Frozen-test verification for AI coding agents: catching changes that pass by weakening the checks* (Version 1). Zenodo. https://doi.org/10.5281/zenodo.24989439
+
+Run the benchmark yourself with `npm install` and `npm run eval`.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability privately.
