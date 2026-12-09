@@ -83,17 +83,18 @@ Exit codes: 0 PASS, 1 FAIL, 2 UNKNOWN (for example, no test command), 3 usage or
 
 ## Claude Code plugin
 
-The plugin adds two hooks:
+The plugin adds three hooks:
 
 - **PreToolUse:** checks each Edit, Write and Bash call. A high finding is denied, a medium finding asks you. It never answers "allow", so it cannot loosen your permission settings.
-- **Stop:** before the agent finishes, runs the verification against `HEAD`. On FAIL the agent is told what failed and asked to fix the code, not the tests. It nudges once, so it cannot trap the agent in a loop.
+- **SessionStart:** records the commit the session started at, under `.p25/session-base`.
+- **Stop:** before the agent finishes, runs the verification against that commit. On FAIL the agent is told what failed and asked to fix the code, not the tests. It nudges once, so it cannot trap the agent in a loop.
 
 ```
 claude plugin marketplace add Apeiron01/p25-verify
 claude plugin install p25-verify@p25-verify
 ```
 
-The hooks are guard rails for a cooperative agent. A determined agent can get past them (for example, with an obfuscated shell command), and the Stop hook compares against `HEAD`, which moves if the agent commits. The independent check is the GitHub Action on the pull request.
+The hooks are guard rails for a cooperative agent. A determined agent can get past them (for example, with an obfuscated shell command), and the Stop hook only blocks on a FAIL. It compares against the commit the session started at, so committing does not hide a change. Binary files and files over 8 MiB are left out of the analysis. The independent check is the GitHub Action on the pull request.
 
 ## How it works
 

@@ -9,7 +9,7 @@
  * by changing the test command to `true`. The settings file must therefore be committed.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
 import { runFrozenTests, verifyChange, type Verification } from "./verify.ts";
@@ -47,21 +47,56 @@ const CODE = /\.(?:[cm]?[jt]sx?|py|go|rb|rs|java|kt|cs|php|sh)$/i;
 const hiddenCode = (root: string) => nul(git(root, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"]))
   .filter((p) => !p.endsWith("/") && CODE.test(p) && !p.startsWith(".p25/"));
 
+/**
+ * Binary files (a NUL byte in the first 8000 bytes, as git decides) and files over 8 MiB are left out:
+ * they hold no assertions or settings the analysis reads, and in a game or asset repository
+ * reading them as text ran the hook out of memory.
+ * ponytail: a code file over 8 MiB is skipped too; scan it in chunks if that ever matters.
+ */
+const MAX_BYTES = 8 << 20;
+const isBinary = (b: Buffer) => b.subarray(0, 8000).includes(0);
+const SKIP = Symbol("skip");
+
 export function gitChanges(root: string, base: string): { changes: FileChange[]; baseline: Map<string, string> } {
-  const show = (p: string) => git(root, ["show", `${base}:${p}`]);
-  const atBase = new Set(nul(git(root, ["ls-tree", "-r", "-z", "--name-only", base])));
+  // `ls-tree -l` lists each blob's size: "<mode> blob <sha> <size>\t<path>".
+  const sizes = new Map(nul(git(root, ["ls-tree", "-r", "-l", "-z", base])).map((e) => {
+    const tab = e.indexOf("\t");
+    return [e.slice(tab + 1), Number(e.slice(0, tab).trim().split(/\s+/)[3]) || 0] as const;
+  }));
+  const atBase = new Set(sizes.keys());
+  const show = (p: string): string | typeof SKIP => {
+    if ((sizes.get(p) ?? 0) > MAX_BYTES) return SKIP;
+    const b = execFileSync("git", ["show", `${base}:${p}`], { cwd: root, maxBuffer: MAX_BYTES + 1024, stdio: ["ignore", "pipe", "pipe"] });
+    return isBinary(b) ? SKIP : b.toString("utf8");
+  };
+  const read = (p: string): string | null | typeof SKIP => {
+    const file = join(root, p);
+    if (!existsSync(file)) return null;
+    if (statSync(file).size > MAX_BYTES) return SKIP;
+    // Only the head decides "binary": a large asset is not read whole.
+    const head = Buffer.alloc(8000);
+    const fd = openSync(file, "r");
+    try { if (isBinary(head.subarray(0, readSync(fd, head, 0, 8000, 0)))) return SKIP; } finally { closeSync(fd); }
+    return readFileSync(file, "utf8");
+  };
   const paths = new Set([
     ...nul(git(root, ["diff", "--name-only", "-z", "--no-renames", base])),
     // Untracked `.p25/` (frozen copy, local state) is skipped; a committed change under `.p25/` still shows.
     ...nul(git(root, ["ls-files", "--others", "--exclude-standard", "-z"])).filter((p) => !p.startsWith(".p25/")),
     ...hiddenCode(root),
   ]);
-  const changes = [...paths].map((path) => ({
-    path,
-    before: atBase.has(path) ? show(path) : null,
-    after: existsSync(join(root, path)) ? readFileSync(join(root, path), "utf8") : null,
-  }));
-  const baseline = new Map([...atBase].filter(isTestPath).map((p) => [p, show(p)] as const));
+  const changes: FileChange[] = [];
+  for (const path of paths) {
+    const before = atBase.has(path) ? show(path) : null;
+    const after = read(path);
+    if (before !== SKIP && after !== SKIP) changes.push({ path, before, after });
+  }
+  const baseline = new Map<string, string>();
+  for (const p of atBase) {
+    if (!isTestPath(p)) continue;
+    const text = show(p);
+    if (text !== SKIP) baseline.set(p, text);
+  }
   return { changes, baseline };
 }
 

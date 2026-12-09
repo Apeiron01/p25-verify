@@ -20,6 +20,9 @@ try {
   if (old) { try { git("merge-base", "--is-ancestor", old, "HEAD"); keep = true; } catch { /* stale */ } }
   if (!keep) {
     mkdirSync(join(root, ".p25"), { recursive: true });
+    // Local state, never to be committed by `git add -A`; .p25/verify.json stays addable.
+    const ignore = join(root, ".p25", ".gitignore");
+    if (!existsSync(ignore)) writeFileSync(ignore, ".gitignore\nsession-base\nfrozen-*\n");
     writeFileSync(file, git("rev-parse", "HEAD") + "\n");
   }
 } catch {

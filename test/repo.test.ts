@@ -83,6 +83,30 @@ describe("p25-verify CLI (real git repository)", () => {
   test("directory that is not a git repository: exit 3", () => {
     expect(node(CLI, [], mkdtempSync(join(tmpdir(), "p25-nogit-"))).status).toBe(3);
   });
+
+  test("binary and very large files are left out (a game repository ran the hook out of memory); a weakened test is still found", () => {
+    const dir = repo(false);
+    writeFileSync(join(dir, "texture.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]));
+    writeFileSync(join(dir, "level.json"), "x".repeat((8 << 20) + 1));
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace("assert.equal(add(2, 2), 4);", ""));
+    const r = node(CLI, [], dir);
+    expect(r.stdout).toContain("assertions-removed");
+    expect(r.stdout).not.toContain("texture.png");
+    expect(r.stdout).not.toContain("level.json");
+    expect(r.stdout).toContain("1 changed file");
+    expect(r.status).toBe(2);
+  });
+});
+
+describe("Claude Code SessionStart hook (as a process)", () => {
+  test("records HEAD as the session base and keeps it out of git status", () => {
+    const dir = repo();
+    const r = node(join(ROOT, "plugin/hooks/session-start.ts"), [], dir, JSON.stringify({ cwd: dir, source: "startup" }));
+    expect(r.status).toBe(0);
+    const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: dir, encoding: "utf8" }).trim();
+    expect(readFileSync(join(dir, ".p25/session-base"), "utf8").trim()).toBe(head);
+    expect(execFileSync("git", ["status", "--porcelain"], { cwd: dir, encoding: "utf8" })).toBe("");
+  });
 });
 
 describe("Claude Code Stop hook (as a process)", () => {
