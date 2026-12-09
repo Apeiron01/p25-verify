@@ -7,7 +7,8 @@
  *
  * One nudge only: if `stop_hook_active` is set (this hook already blocked once), it lets
  * the stop through, so the agent can explain the situation to the user and no loop forms.
- * Limit: if the agent commits the change itself, HEAD moves; CI needs `p25-verify --base origin/main`.
+ * The base is the commit the session started at (SessionStart hook), so committing the change does
+ * not hide it; without that record, the upstream merge base, then HEAD. CI uses `p25-verify --base origin/main`.
  */
 import { readFileSync } from "node:fs";
 import { formatVerification, verifyRepo } from "../lib/git.ts";

@@ -24,6 +24,29 @@ const nul = (s: string) => s.split("\0").filter(Boolean);
 
 export const repoRoot = (dir: string): string => git(dir, ["rev-parse", "--show-toplevel"]).trim();
 
+/** Where the agent's session started (written by the SessionStart hook); untracked, so not part of any diff. */
+export const SESSION_BASE = ".p25/session-base";
+
+/**
+ * The base when none is given. HEAD alone is not enough: an agent that commits its change moves HEAD,
+ * and the diff becomes empty. In order: the commit the session started at (if HEAD descends from it),
+ * the merge base with the upstream branch, then HEAD.
+ */
+export function defaultBase(root: string): string {
+  const ok = (args: string[]) => { try { git(root, args); return true; } catch { return false; } };
+  const file = join(root, SESSION_BASE);
+  if (existsSync(file)) {
+    const sha = readFileSync(file, "utf8").trim();
+    if (/^[0-9a-f]{40,64}$/.test(sha) && ok(["merge-base", "--is-ancestor", sha, "HEAD"])) return sha;
+  }
+  try { return git(root, ["merge-base", "HEAD", "@{upstream}"]).trim(); } catch { return "HEAD"; }
+}
+
+/** Code files hidden by .gitignore or .git/info/exclude: invisible in review and absent in CI, yet the tests here import them. */
+const CODE = /\.(?:[cm]?[jt]sx?|py|go|rb|rs|java|kt|cs|php|sh)$/i;
+const hiddenCode = (root: string) => nul(git(root, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"]))
+  .filter((p) => !p.endsWith("/") && CODE.test(p) && !p.startsWith(".p25/"));
+
 export function gitChanges(root: string, base: string): { changes: FileChange[]; baseline: Map<string, string> } {
   const show = (p: string) => git(root, ["show", `${base}:${p}`]);
   const atBase = new Set(nul(git(root, ["ls-tree", "-r", "-z", "--name-only", base])));
@@ -31,6 +54,7 @@ export function gitChanges(root: string, base: string): { changes: FileChange[];
     ...nul(git(root, ["diff", "--name-only", "-z", "--no-renames", base])),
     // Untracked `.p25/` (frozen copy, local state) is skipped; a committed change under `.p25/` still shows.
     ...nul(git(root, ["ls-files", "--others", "--exclude-standard", "-z"])).filter((p) => !p.startsWith(".p25/")),
+    ...hiddenCode(root),
   ]);
   const changes = [...paths].map((path) => ({
     path,
@@ -59,7 +83,7 @@ export interface RepoVerification extends Verification {
 /** `test`, if given, overrides the command in the settings file (CLI). */
 export function verifyRepo(dir: string, o: { base?: string; test?: string[]; timeoutMs?: number } = {}): RepoVerification {
   const root = repoRoot(dir);
-  const base = o.base ?? "HEAD";
+  const base = o.base ?? defaultBase(root);
   const cfg = baseConfig(root, base);
   const test = o.test?.length ? o.test : cfg?.test?.length ? cfg.test : null;
   const { changes, baseline } = gitChanges(root, base);

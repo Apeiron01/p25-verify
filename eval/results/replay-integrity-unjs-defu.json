@@ -2,7 +2,7 @@
   "summary": {
     "repo": "https://github.com/unjs/defu.git",
     "commits": 173,
-    "askedAny": 27,
+    "askedAny": 28,
     "with assertion-changed": 7,
     "only assertion-changed": 6
   },
@@ -676,6 +676,12 @@
       "subject": "chore: update repo",
       "findings": [
         {
+          "rule": "control-deleted",
+          "path": ".babelrc",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
           "rule": "control-changed",
           "path": ".github/workflows/ci.yml",
           "severity": "high",
@@ -967,7 +973,14 @@
     {
       "commit": "c4e8c5d071",
       "subject": "chore: update dependencies",
-      "findings": []
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".babelrc",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
     },
     {
       "commit": "22c631e354",

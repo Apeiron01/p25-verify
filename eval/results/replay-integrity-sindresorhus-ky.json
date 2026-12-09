@@ -1094,6 +1094,12 @@
           "path": ".github/workflows/main.yml",
           "severity": "high",
           "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "test-config-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "test runner or coverage settings in package.json changed"
         }
       ]
     },
