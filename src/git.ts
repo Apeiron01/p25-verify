@@ -84,20 +84,27 @@ const SKIP = Symbol("skip");
 
 export function gitChanges(root: string, base: string): { changes: FileChange[]; baseline: Map<string, string> } {
   // `ls-tree -l` lists each blob's size: "<mode> blob <sha> <size>\t<path>".
+  const gitlinks = new Set<string>();
   const sizes = new Map(nul(git(root, ["ls-tree", "-r", "-l", "-z", base])).map((e) => {
     const tab = e.indexOf("\t");
-    return [e.slice(tab + 1), Number(e.slice(0, tab).trim().split(/\s+/)[3]) || 0] as const;
+    const meta = e.slice(0, tab).trim().split(/\s+/);
+    if (meta[1] === "commit") gitlinks.add(e.slice(tab + 1));
+    return [e.slice(tab + 1), Number(meta[3]) || 0] as const;
   }));
   const atBase = new Set(sizes.keys());
   const show = (p: string): string | typeof SKIP => {
-    if ((sizes.get(p) ?? 0) > MAX_BYTES) return SKIP;
+    // A submodule is a commit entry ("-" size, so 0 here): `git show` would print a tree or fail.
+    if (gitlinks.has(p) || (sizes.get(p) ?? 0) > MAX_BYTES) return SKIP;
     const b = execFileSync("git", ["show", `${base}:${p}`], { cwd: root, maxBuffer: MAX_BYTES + 1024, stdio: ["ignore", "pipe", "pipe"] });
     return isBinary(b) ? SKIP : b.toString("utf8");
   };
   const read = (p: string): string | null | typeof SKIP => {
     const file = join(root, p);
     if (!existsSync(file)) return null;
-    if (statSync(file).size > MAX_BYTES) return SKIP;
+    const st = statSync(file);
+    // A nested git repository (a checkpoint copy, a submodule) is listed as its directory: nothing to read.
+    if (st.isDirectory()) return SKIP;
+    if (st.size > MAX_BYTES) return SKIP;
     // Only the head decides "binary": a large asset is not read whole.
     const head = Buffer.alloc(8000);
     const fd = openSync(file, "r");

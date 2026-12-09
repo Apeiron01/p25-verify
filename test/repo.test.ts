@@ -107,6 +107,31 @@ describe("p25-verify CLI (real git repository)", () => {
     expect(r.stdout).toContain("1 changed file");
     expect(r.status).toBe(2);
   });
+
+  test("an untracked nested git repository (a checkpoint copy in a game repository) is skipped, not a crash", () => {
+    const dir = repo(false);
+    mkdirSync(join(dir, "checkpoint"));
+    writeFileSync(join(dir, "checkpoint/a.txt"), "x\n");
+    execFileSync("git", ["init", "-q"], { cwd: join(dir, "checkpoint") });
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace("assert.equal(add(2, 2), 4);", ""));
+    const r = node(CLI, [], dir);
+    expect(r.stderr).not.toContain("EISDIR");
+    expect(r.stdout).toContain("assertions-removed");
+    expect(r.status).toBe(2);
+  });
+});
+
+describe("Claude Code Stop hook errors", () => {
+  test("a verification error is written to the local events log instead of passing silently", () => {
+    const dir = mkdtempSync(join(tmpdir(), "p25-nohead-"));
+    execFileSync("git", ["init", "-q"], { cwd: dir });
+    const r = node(STOP, [], dir, JSON.stringify({ cwd: dir }));
+    expect(r.status).toBe(0);
+    expect(r.stdout).toBe("");
+    const ev = JSON.parse(readFileSync(join(dir, ".p25/events.jsonl"), "utf8").trim().split("\n").pop()!);
+    expect(ev.hook).toBe("Stop");
+    expect(typeof ev.error).toBe("string");
+  });
 });
 
 describe("Claude Code SessionStart hook (as a process)", () => {

@@ -19,8 +19,10 @@ if (!input.stop_hook_active) {
   let v;
   try {
     v = verifyRepo(cwd);
-  } catch {
+  } catch (e) {
     v = null; // not a git repository or no HEAD: nothing for this hook to do
+    // Recorded locally (no-op outside a repository), so a crash is not mistaken for a quiet PASS.
+    logEvent(cwd, { hook: "Stop", error: String(e).slice(0, 200) });
   }
   if (v?.changed) {
     logEvent(cwd, { hook: "Stop", result: v.result, changed: v.changed, frozen: v.frozen?.result ?? null,
