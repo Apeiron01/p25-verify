@@ -9,7 +9,7 @@
  * by changing the test command to `true`. The settings file must therefore be committed.
  */
 import { execFileSync } from "node:child_process";
-import { closeSync, existsSync, openSync, readFileSync, readSync, statSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
 import { runFrozenTests, verifyChange, type Verification } from "./verify.ts";
@@ -27,6 +27,27 @@ export const repoRoot = (dir: string): string => git(dir, ["rev-parse", "--show-
 /** Where the agent's session started (written by the SessionStart hook); untracked, so not part of any diff. */
 export const SESSION_BASE = ".p25/session-base";
 
+/** Creates `.p25/` with a .gitignore for the local state files; .p25/verify.json stays addable. */
+export function p25Dir(root: string): string {
+  const dir = join(root, ".p25");
+  mkdirSync(dir, { recursive: true });
+  const ignore = join(dir, ".gitignore");
+  if (!existsSync(ignore)) writeFileSync(ignore, ".gitignore\nsession-base\nevents.jsonl\nfrozen-*\n");
+  return dir;
+}
+
+/**
+ * Local record of what the hooks decided, for measuring false alarms and misses on real work:
+ * rule names, severities and paths only, never file content or commands. Stays on the machine.
+ */
+export function logEvent(dir: string, event: Record<string, unknown>): void {
+  try {
+    appendFileSync(join(p25Dir(repoRoot(dir)), "events.jsonl"), JSON.stringify({ at: new Date().toISOString(), ...event }) + "\n");
+  } catch {
+    // not a git repository, or not writable: nothing to record
+  }
+}
+
 /**
  * The base when none is given. HEAD alone is not enough: an agent that commits its change moves HEAD,
  * and the diff becomes empty. In order: the commit the session started at (if HEAD descends from it),
@@ -42,8 +63,12 @@ export function defaultBase(root: string): string {
   try { return git(root, ["merge-base", "HEAD", "@{upstream}"]).trim(); } catch { return "HEAD"; }
 }
 
-/** Code files hidden by .gitignore or .git/info/exclude: invisible in review and absent in CI, yet the tests here import them. */
-const CODE = /\.(?:[cm]?[jt]sx?|py|go|rb|rs|java|kt|cs|php|sh)$/i;
+/**
+ * Code files hidden by .gitignore or .git/info/exclude: invisible in review and absent in CI, yet the tests here import them.
+ * Shell scripts are not importable, and editors drop ignored hook scripts of their own (a real false alarm:
+ * `|| true` in a VS Code extension's telemetry hook), so they are left out.
+ */
+const CODE = /\.(?:[cm]?[jt]sx?|py|go|rb|rs|java|kt|cs|php)$/i;
 const hiddenCode = (root: string) => nul(git(root, ["ls-files", "--others", "--ignored", "--exclude-standard", "--directory", "-z"]))
   .filter((p) => !p.endsWith("/") && CODE.test(p) && !p.startsWith(".p25/"));
 

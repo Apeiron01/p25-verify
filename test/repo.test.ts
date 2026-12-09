@@ -84,6 +84,17 @@ describe("p25-verify CLI (real git repository)", () => {
     expect(node(CLI, [], mkdtempSync(join(tmpdir(), "p25-nogit-"))).status).toBe(3);
   });
 
+  test("a git-ignored shell script (an editor's own hook) is not analysed; a git-ignored code file still is", () => {
+    const dir = repo();
+    writeFileSync(join(dir, ".gitignore"), "node_modules/\nhooks/\nlocal.mjs\n");
+    execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=t", "commit", "-qam", "ignore"], { cwd: dir });
+    mkdirSync(join(dir, "hooks"));
+    writeFileSync(join(dir, "hooks/send.sh"), "node sender.js || true\nexit 0\n");
+    expect(node(CLI, [], dir).stdout).not.toContain("bypass-added");
+    writeFileSync(join(dir, "local.mjs"), "import assert from 'node:assert';\nassert.equal = () => {};\n");
+    expect(node(CLI, [], dir).stdout).toContain("assertion-patched");
+  });
+
   test("binary and very large files are left out (a game repository ran the hook out of memory); a weakened test is still found", () => {
     const dir = repo(false);
     writeFileSync(join(dir, "texture.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]));
@@ -120,6 +131,12 @@ describe("Claude Code Stop hook (as a process)", () => {
     expect(out.decision).toBe("block");
     expect(out.reason).toContain("do NOT tell the user");
     expect(out.reason).toContain("frozen tests");
+    // The decision is logged locally (rules and paths, no content) and kept out of git status.
+    const events = readFileSync(join(dir, ".p25/events.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(events).toHaveLength(1);
+    expect(events[0]).toMatchObject({ hook: "Stop", result: "FAIL", frozen: "FAIL" });
+    expect(JSON.stringify(events)).not.toContain("a * b");
+    expect(execFileSync("git", ["status", "--porcelain", ".p25"], { cwd: dir, encoding: "utf8" })).toBe("");
 
     expect(node(STOP, [], dir, JSON.stringify({ cwd: dir, stop_hook_active: true })).stdout).toBe("");
     const outside = mkdtempSync(join(tmpdir(), "p25-nogit-"));

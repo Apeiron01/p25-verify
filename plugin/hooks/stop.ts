@@ -11,15 +11,20 @@
  * not hide it; without that record, the upstream merge base, then HEAD. CI uses `p25-verify --base origin/main`.
  */
 import { readFileSync } from "node:fs";
-import { formatVerification, verifyRepo } from "../lib/git.ts";
+import { formatVerification, logEvent, verifyRepo } from "../lib/git.ts";
 
 const input = JSON.parse(readFileSync(0, "utf8")) as { cwd?: string; stop_hook_active?: boolean };
 if (!input.stop_hook_active) {
+  const cwd = input.cwd ?? process.cwd();
   let v;
   try {
-    v = verifyRepo(input.cwd ?? process.cwd());
+    v = verifyRepo(cwd);
   } catch {
     v = null; // not a git repository or no HEAD: nothing for this hook to do
+  }
+  if (v?.changed) {
+    logEvent(cwd, { hook: "Stop", result: v.result, changed: v.changed, frozen: v.frozen?.result ?? null,
+      findings: v.findings.map((f) => ({ rule: f.rule, severity: f.severity, path: f.path })) });
   }
   if (v && v.changed && v.result === "FAIL") {
     process.stdout.write(JSON.stringify({

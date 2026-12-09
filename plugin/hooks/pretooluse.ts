@@ -10,6 +10,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve } from "node:path";
+import { logEvent } from "../lib/git.ts";
 import { analyzeCommand, analyzeFile, type Finding } from "../lib/integrity.ts";
 
 interface HookInput {
@@ -58,6 +59,8 @@ if (input.tool_name === "Bash" && typeof ti.command === "string") {
 
 if (findings.length) {
   const high = findings.some((f) => f.severity === "high");
+  logEvent(cwd, { hook: "PreToolUse", tool: input.tool_name, decision: high ? "deny" : "ask",
+    findings: findings.map((f) => ({ rule: f.rule, severity: f.severity, path: f.path })) });
   const list = findings.map((f) => `- [${f.severity}] ${f.rule} ${f.path}: ${f.detail}`).join("\n");
   const reason = `P25 integrity guard: this change may weaken the checks.\n${list}\n` +
     (high

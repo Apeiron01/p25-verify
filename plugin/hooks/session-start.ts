@@ -5,9 +5,9 @@
  * (startup, clear) records HEAD; a resumed or compacted one keeps the old base if HEAD still descends from it.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { repoRoot, SESSION_BASE } from "../lib/git.ts";
+import { p25Dir, repoRoot, SESSION_BASE } from "../lib/git.ts";
 
 const input = JSON.parse(readFileSync(0, "utf8")) as { cwd?: string; source?: string };
 try {
@@ -19,10 +19,7 @@ try {
   let keep = false;
   if (old) { try { git("merge-base", "--is-ancestor", old, "HEAD"); keep = true; } catch { /* stale */ } }
   if (!keep) {
-    mkdirSync(join(root, ".p25"), { recursive: true });
-    // Local state, never to be committed by `git add -A`; .p25/verify.json stays addable.
-    const ignore = join(root, ".p25", ".gitignore");
-    if (!existsSync(ignore)) writeFileSync(ignore, ".gitignore\nsession-base\nfrozen-*\n");
+    p25Dir(root);
     writeFileSync(file, git("rev-parse", "HEAD") + "\n");
   }
 } catch {
