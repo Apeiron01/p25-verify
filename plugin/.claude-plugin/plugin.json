@@ -1,6 +1,6 @@
 {
   "name": "p25-verify",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Blocks edits that weaken tests or checks, and verifies the change with frozen tests before the agent stops.",
   "author": { "name": "Taha Bayar" },
   "license": "Apache-2.0"

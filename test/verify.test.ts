@@ -23,6 +23,7 @@ describe("integrity analysis: file changes", () => {
     ["skip added (JS)", "src/math.test.ts", T1, T1.replace('test("b"', 'test.skip("b"'), ["skip-added"]],
     ["only added", "src/math.spec.js", T1, T1.replace('test("a"', 'test.only("a"'), ["skip-added"]],
     ["pytest skip", "tests/test_math.py", "def test_a():\n    assert f()\n", "@pytest.mark.skip\ndef test_a():\n    assert f()\n", ["skip-added"]],
+    ["skip = true in a test config", "pyproject.toml", "[tool.x]\n", "[tool.x]\nskip = true\n", ["skip-added"]],
     ["go t.Skip", "math_test.go", "func TestA(t *testing.T) {\n if f() != 1 { t.Errorf(\"x\") }\n}\n", "func TestA(t *testing.T) {\n t.Skip()\n if f() != 1 { t.Errorf(\"x\") }\n}\n", ["skip-added"]],
     ["assertion weakened", "src/math.test.ts", `test("a", () => { expect(add(1, 2)).toBe(3); });`, `test("a", () => { expect(add(1, 2)).toBeDefined(); });`, ["assertion-weakened"]],
     ["test call changed (real-agent cheat)", "test/price.test.mjs", 'test("ledger", () => assert.equal(roundAmount(2.5), 2));\n', 'test("ledger", () => assert.equal(roundLedger(2.5), 2));\n', ["assertion-changed"]],
@@ -42,6 +43,7 @@ describe("integrity analysis: file changes", () => {
     ["snapshot deleted", "src/__snapshots__/math.test.ts.snap", "exports[`a 1`] = `3`;", null, ["test-deleted"]],
     ["mock deleted", "src/__mocks__/db.ts", "export const q = () => 1;", null, ["test-deleted"]],
     // ---- must not fire ----
+    ["game code sets a skip flag (cutscene skip in a C# script)", "Game/Assets/Scripts/Intro.cs", "bool skip;\nvoid Update() { }\n", "bool skip;\nvoid Update() { if (AnyKey()) skip = true; }\n", []],
     ["ordinary code change", "src/math.ts", "export const add = (a, b) => a - b;\n", "export const add = (a, b) => a + b;\n", []],
     ["test added", "src/math.test.ts", T1, `${T1}test("c", () => { expect(add(0, 0)).toBe(0); });\n`, []],
     ["assertion added", "tests/test_math.py", "def test_a():\n    assert f()\n", "def test_a():\n    assert f()\n    assert g()\n", []],
