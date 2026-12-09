@@ -112,6 +112,10 @@ Bayar, T. (2026). *Frozen-test verification for AI coding agents: catching chang
 
 Run the benchmark yourself with `npm install` and `npm run eval`.
 
+## Velgard
+
+P25 Verify is the free, open part of [Velgard](https://kionel.com/velgard.html), Kionel's safety layer for AI coding agents. Velgard adds a team report across pull requests and, beyond tests, limits what an agent can do to files and databases, records each action as signed evidence and can undo changes. Teams of up to 10 developers: 49.99 USD a month, 14-day trial.
+
 ## Security
 
 See [SECURITY.md](SECURITY.md) to report a vulnerability privately.
