@@ -8,6 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { p25Dir, repoRoot, SESSION_BASE } from "../lib/git.ts";
+import { knownRepos, reportDue } from "../lib/learn.ts";
 
 const input = JSON.parse(readFileSync(0, "utf8")) as { cwd?: string; source?: string };
 try {
@@ -24,4 +25,9 @@ try {
   }
 } catch {
   // not a git repository or no commit yet: nothing to record
+}
+// Once a week: remind both the user and the agent that the learning report is due.
+if (knownRepos().length && reportDue()) {
+  const text = "P25 Verify: the weekly learning report is due. Run /p25-verify:report to see what the guard caught, what it asked about, and what it proposes.";
+  process.stdout.write(JSON.stringify({ systemMessage: text, hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } }));
 }

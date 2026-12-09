@@ -39,6 +39,8 @@ if (!input.stop_hook_active) {
   if (failed.length) {
     process.stdout.write(JSON.stringify({
       decision: "block",
+      // The user sees this line; the reason below goes to the agent.
+      systemMessage: `P25 Verify: independent verification FAILED (${failed.length} repositor${failed.length === 1 ? "y" : "ies"}). The agent was told to fix the code, not the tests.`,
       reason: `${failed.map(formatVerification).join("\n\n")}\n\nIndependent verification failed. Fix the problem in the code without weakening tests or checks. ` +
         "If you cannot fix it, do NOT tell the user that the tests pass; report clearly what fails.",
     }));

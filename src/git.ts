@@ -13,6 +13,7 @@ import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSyn
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
+import { registerRepo } from "./learn.ts";
 import { runFrozenTests, verifyChange, type Verification } from "./verify.ts";
 
 export interface VerifyConfig {
@@ -54,7 +55,9 @@ export function p25Dir(root: string): string {
  */
 export function logEvent(dir: string, event: Record<string, unknown>): void {
   try {
-    appendFileSync(join(p25Dir(repoRoot(dir)), "events.jsonl"), JSON.stringify({ at: new Date().toISOString(), ...event }) + "\n");
+    const root = repoRoot(dir);
+    appendFileSync(join(p25Dir(root), "events.jsonl"), JSON.stringify({ at: new Date().toISOString(), ...event }) + "\n");
+    registerRepo(root);
   } catch {
     // not a git repository, or not writable: nothing to record
   }

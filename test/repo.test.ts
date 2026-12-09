@@ -9,6 +9,8 @@ import { describe, expect, test, vi } from "vitest";
 // Every test starts real git and node processes; under parallel load the default 5 s is not enough (observed: 5.9 s).
 vi.setConfig({ testTimeout: 30_000 });
 import { markdownVerification, verifyRepo } from "../src/git.ts";
+// The learning registry and weekly mark go to a scratch home, never the real ~/.p25 (child processes inherit it).
+process.env.P25_HOME = mkdtempSync(join(tmpdir(), "p25-home-"));
 
 const ROOT = resolve(import.meta.dirname, "..");
 const CLI = join(ROOT, "src/cli.ts");
@@ -230,6 +232,33 @@ describe("0.1.6: slow suites, code count, edits in other repositories", () => {
     expect(out.decision).toBe("block");
     expect(existsSync(join(other, ".p25/events.jsonl"))).toBe(true);
     expect(existsSync(join(outside, ".p25"))).toBe(false);
+  });
+});
+
+describe("0.1.7: learning from use (labels, notes, report, weekly reminder)", () => {
+  test("approved asks are labelled without content; a miss is noted; the report proposes; SessionStart reminds until it is read", () => {
+    const dir = repo();
+    const hook = (f: string) => join(ROOT, "apps/claude-code-plugin/hooks", f);
+    const call = { cwd: dir, session_id: `l${Date.now()}`, tool_name: "Bash", tool_input: { command: "git reset --hard" } };
+    for (let i = 0; i < 3; i++) {
+      const pre = JSON.parse(node(hook("pretooluse.ts"), [], dir, JSON.stringify(call)).stdout);
+      expect(pre.hookSpecificOutput.permissionDecision).toBe("ask");
+      expect(pre.systemMessage).toContain("history-rewrite"); // the user sees it, not only the agent
+      node(hook("posttooluse.ts"), [], dir, JSON.stringify(call)); // it went ahead: approved
+    }
+    node(hook("posttooluse.ts"), [], dir, JSON.stringify(call)); // a call nobody asked about is not labelled again
+    const log = readFileSync(join(dir, ".p25/events.jsonl"), "utf8");
+    expect(log.split("\n").filter((l) => l.includes('"PostToolUse"'))).toHaveLength(3);
+    expect(log).not.toContain("reset --hard");
+
+    expect(node(hook("learn.ts"), ["miss", "agent", "rewrote", "a", "snapshot"], dir).status).toBe(0);
+    const start = node(hook("session-start.ts"), [], dir, JSON.stringify({ cwd: dir, source: "startup" }));
+    expect(JSON.parse(start.stdout).systemMessage).toContain("/p25-verify:report");
+    const report = node(hook("learn.ts"), ["report"], dir).stdout;
+    expect(report).toMatch(/\| history-rewrite \| 3 \| 3 \|/);
+    expect(report).toContain("Possible false alarm");
+    expect(report).toContain("agent rewrote a snapshot");
+    expect(node(hook("session-start.ts"), [], dir, JSON.stringify({ cwd: dir, source: "startup" })).stdout).toBe("");
   });
 });
 

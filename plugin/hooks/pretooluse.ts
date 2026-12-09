@@ -8,10 +8,11 @@
  * command, a script file or a tool outside the hook can get past it. It is a guard
  * rail, not a security boundary; the independent check is the Stop hook and CI.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import { logEvent, touchRepo } from "../lib/git.ts";
 import { analyzeCommand, analyzeFile, type Finding } from "../lib/integrity.ts";
+import { callKey, pendingAsks } from "../lib/learn.ts";
 
 interface HookInput {
   cwd?: string;
@@ -63,13 +64,18 @@ if (input.tool_name === "Bash" && typeof ti.command === "string") {
 
 if (findings.length) {
   const high = findings.some((f) => f.severity === "high");
+  // The key (a hash of the call, no content) lets PostToolUse record that an "ask" was approved: the label the report learns from.
+  const key = callKey(input.tool_name, ti);
+  if (!high) try { appendFileSync(pendingAsks(input.session_id), key + "\n"); } catch { /* no label then */ }
   // Logged in the repository the file belongs to, not the working directory's.
-  logEvent(abs ? dirname(abs) : cwd, { hook: "PreToolUse", tool: input.tool_name, decision: high ? "deny" : "ask",
+  logEvent(abs ? dirname(abs) : cwd, { hook: "PreToolUse", tool: input.tool_name, decision: high ? "deny" : "ask", key,
     findings: findings.map((f) => ({ rule: f.rule, severity: f.severity, path: f.path })) });
   const list = findings.map((f) => `- [${f.severity}] ${f.rule} ${f.path}: ${f.detail}`).join("\n");
   const reason = `P25 integrity guard: this change may weaken the checks.\n${list}\n` +
     (high
       ? "Do not weaken tests, CI or check settings; fix the problem in the code. If it is really needed, explain why to the user and ask for approval."
       : "User approval required.");
-  process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: high ? "deny" : "ask", permissionDecisionReason: reason } }));
+  // systemMessage: the user sees it too, not only the agent.
+  const shown = `P25 Verify ${high ? "stopped" : "asks about"} a change that may weaken the checks: ${findings.map((f) => f.rule).join(", ")}`;
+  process.stdout.write(JSON.stringify({ systemMessage: shown, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: high ? "deny" : "ask", permissionDecisionReason: reason } }));
 }

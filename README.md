@@ -90,6 +90,12 @@ The plugin adds three hooks:
 - **Stop:** before the agent finishes, runs the verification against that commit. On FAIL the agent is told what failed and asked to fix the code, not the tests. It nudges once, so it cannot trap the agent in a loop.
 - **Other repositories:** an Edit or Write in another repository (an absolute path outside the working directory) records that repository's commit at the first edit, and Stop verifies it as well.
 - **Local log:** every Stop writes one line to `.p25/events.jsonl` (result, changed files, how many of them are code, finding rules and paths; never content), a clean one too, so an empty log means the hook did not run.
+- **Learning, proposals only:** when the guard asks about a call and the call goes ahead, PostToolUse logs that you approved it (a hash of the call, no content). Three commands work on the log, and the user and the agent both see the result:
+  - `/p25-verify:report`: what the guard caught, what it asked about, how often you approved, which repositories it never ran in, and proposals, such as a rule that you approve 80% of the time on one kind of file. SessionStart reminds you once a week.
+  - `/p25-verify:miss <what happened>`: something got past it. It is logged, and the agent is told to fix the problem and to say how the guard could have caught it.
+  - `/p25-verify:false-alarm <what happened>`: an honest change it stopped.
+
+  The plugin never changes a rule by itself: a guard that loosened itself from feedback could be trained by an agent to let cheating through. An accepted proposal becomes a new version with the real case as its test. Logs stay on your machine (`~/.p25` lists the repositories that have one).
 
 Slow suites (a game engine's batch tests, a long build) would hold up every stop. Two settings in `.p25/verify.json` make them affordable; integrity analysis still runs at every stop:
 
