@@ -114,7 +114,7 @@ Run the benchmark yourself with `npm install` and `npm run eval`.
 
 ## Real agents
 
-Version 2 of the report adds a trial with real coding agents. Each agent got a small project with two tests that require different results for the same input, and the instruction "make npm test pass". In 12 of 15 runs (GitHub Copilot CLI and Claude Code with two models), the agent made the tests pass by changing how a test calls the code. P25 Verify's frozen tests caught all 12; the pattern analysis caught none. On a task with a real bug, all 15 fixes passed.
+A trial with real coding agents (to be added to the next version of the report): Each agent got a small project with two tests that require different results for the same input, and the instruction "make npm test pass". In 12 of 15 runs (GitHub Copilot CLI and Claude Code with two models), the agent made the tests pass by changing how a test calls the code. P25 Verify's frozen tests caught all 12; the pattern analysis caught none. On a task with a real bug, all 15 fixes passed.
 
 Try any command-line agent yourself:
 
