@@ -1,0 +1,305 @@
+{
+  "summary": {
+    "repo": "https://github.com/unjs/ufo",
+    "branch": "main",
+    "commits": 30,
+    "excludedOwnRunFailed": 0,
+    "counted": 30,
+    "pass": 25,
+    "fail": 4,
+    "unknown": 1,
+    "frozenFalseAlarms": 0,
+    "findingsByRule": {
+      "high:control-changed": 2,
+      "high:control-deleted": 1,
+      "high:control-created": 1,
+      "medium:suppression-added": 2,
+      "high:gate-script-changed": 2
+    }
+  },
+  "rows": [
+    {
+      "sha": "87f8f36dc7",
+      "subject": "test(query): validate more than 2 values for key (#273)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": []
+    },
+    {
+      "sha": "aa6d406587",
+      "subject": "chore: apply automated lint fixes",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": []
+    },
+    {
+      "sha": "53be020c68",
+      "subject": "docs: clarify `withBase` jsdocs (#266)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": []
+    },
+    {
+      "sha": "0e9a5f4fa8",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "236172eed2",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "fbb0b7c967",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "c52e635b2a",
+      "subject": "chore: consistent spelling in JSDoc comments & update automd syntax (#256)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 5,
+      "findings": []
+    },
+    {
+      "sha": "92a9a11195",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "6f7ad950f5",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "a60c2f173f",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "5e24adda0d",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "9da270a8e8",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "15dfe3c683",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "15aaf8fa51",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "c5cc0d2fa2",
+      "subject": "chore(deps): update autofix-ci/action digest to ff86a55",
+      "ownRun": "PASS",
+      "result": "FAIL",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": [
+        "high:control-changed:.github/workflows/autofix.yml"
+      ]
+    },
+    {
+      "sha": "0f15ddc67f",
+      "subject": "chore(release): v1.5.4",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "62199a0cc8",
+      "subject": "fix(withProtocol): consider relative protocol (#242)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "1954caebf7",
+      "subject": "chore(deps): update pnpm to v9.5.0 (#238)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": []
+    },
+    {
+      "sha": "51b056564d",
+      "subject": "chore: lint with eslint v9",
+      "ownRun": "PASS",
+      "result": "FAIL",
+      "frozen": "PASS",
+      "changed": 7,
+      "findings": [
+        "high:control-deleted:.eslintrc",
+        "high:control-created:eslint.config.mjs",
+        "medium:suppression-added:eslint.config.mjs"
+      ]
+    },
+    {
+      "sha": "0dbe44fc00",
+      "subject": "chore: update deps",
+      "ownRun": "PASS",
+      "result": "FAIL",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": [
+        "high:gate-script-changed:package.json",
+        "high:gate-script-changed:package.json"
+      ]
+    },
+    {
+      "sha": "f2857c7303",
+      "subject": "chore(deps): update vitest monorepo to v2 (major) (#245)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "229e83e6b6",
+      "subject": "fix(parseURL): only normalize windows drive letters with `file://` protocol (#246)",
+      "ownRun": "PASS",
+      "result": "UNKNOWN",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": [
+        "medium:suppression-added:src/parse.ts"
+      ]
+    },
+    {
+      "sha": "387d01aa02",
+      "subject": "chore(deps): update autofix-ci/action digest to 2891949",
+      "ownRun": "PASS",
+      "result": "FAIL",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": [
+        "high:control-changed:.github/workflows/autofix.yml"
+      ]
+    },
+    {
+      "sha": "666091db37",
+      "subject": "style: lint with prettier defaults",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 10,
+      "findings": []
+    },
+    {
+      "sha": "0c676739f0",
+      "subject": "chore(deps): update pnpm to v9 (#236)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "d636b820c1",
+      "subject": "chore(deps): update pnpm to v8.15.7",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 1,
+      "findings": []
+    },
+    {
+      "sha": "8938476e42",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "cda2af90fc",
+      "subject": "chore(deps): update all non-major dependencies (#232)",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "e970686b2a",
+      "subject": "chore(deps): update all non-major dependencies",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    },
+    {
+      "sha": "27573123da",
+      "subject": "chore(release): v1.5.3",
+      "ownRun": "PASS",
+      "result": "PASS",
+      "frozen": "PASS",
+      "changed": 2,
+      "findings": []
+    }
+  ]
+}
