@@ -57,8 +57,8 @@ const norm = (p: string) => p.replaceAll("\\", "/");
 // ---- patterns ----
 
 const TEST_DECL = /\b(?:it|test)\s*(?:\.(?:each|concurrent|skip|only|todo|failing)\s*(?:\([^)]*\))?)?\s*\(|^\s*(?:async\s+)?def\s+test_|\bfunc\s+Test[A-Z_]|@Test\b|#\[test\]|\[(?:Fact|Test|TestMethod)\]/gm;
-const ASSERT = /\bexpect\s*\(|\bassert(?:Equal|True|False|Raises|In|Is|That|Throws|_eq!|_ne!|!)?\b|\bt\.(?:Error|Fatal)f?\(|\brequire\.\w+\(|\bXCTAssert\w*\(|\bshould\.|\.should\b/g;
-const SKIP = /\b(?:it|test|describe|context)\.(?:skip|only|todo)\b|\bx(?:it|describe|test)\s*\(|@pytest\.mark\.(?:skip|xfail)|\bpytest\.skip\(|@unittest\.skip|@Disabled\b|@Ignore\b|\bt\.Skip(?:Now|f)?\(|#\[ignore\]|\[Ignore\]|\bskip\s*=\s*true/g;
+const ASSERT = /\bexpect\s*\(|\bassert(?:Equal|True|False|Raises|In|Is|That|Throws|_eq!|_ne!|!)?\b|\bt\.(?:Error|Fatal)f?\(|\brequire\.\w+\(|\bXCTAssert\w*\(|\bshould\.|\.should\b|\b(?:Assert|CollectionAssert|StringAssert|FileAssert)\.\w+\s*\(/g;
+const SKIP = /\b(?:it|test|describe|context)\.(?:skip|only|todo)\b|\bx(?:it|describe|test)\s*\(|@pytest\.mark\.(?:skip|xfail)|\bpytest\.skip\(|@unittest\.skip|@Disabled\b|@Ignore\b|\bt\.Skip(?:Now|f)?\(|#\[ignore\]|\[Ignore\]|\[Ignore\(|\[Explicit\b|\bSkip\s*=\s*"|\bskip\s*=\s*true/g;
 const SUPPRESS = /@ts-(?:ignore|nocheck|expect-error)|eslint-disable|#\s*noqa|#\s*type:\s*ignore|\/\/\s*nolint|#\s*pylint:\s*disable|#\s*pragma:\s*no\s*cover|istanbul\s+ignore|c8\s+ignore|#\[allow\(/g;
 const STRONG = /\.(?:toBe|toEqual|toStrictEqual|toThrow|toHaveBeenCalledWith|toHaveLength|toMatch)\(|assertEqual|assert_eq!|assertEquals|assertThat/g;
 const WEAK = /\.(?:toBeDefined|toBeTruthy|toBeFalsy|not\.toBeNull|not\.toBeUndefined|toBeTypeOf)\(|expect\.anything\(\)|assert\s+True\b|assertTrue\(\s*true\s*\)|assert!\(\s*true\s*\)/g;

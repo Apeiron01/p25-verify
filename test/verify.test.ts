@@ -65,6 +65,16 @@ describe("integrity analysis: file changes", () => {
     for (const p of ["src/snapshot.ts", "src/mocks.ts", "src/setup.ts"]) expect(isTestPath(p), p).toBe(false);
   });
 
+  test("C# (NUnit, xUnit, MSTest; Unity Test Framework): removed Assert calls and Ignore/Explicit/Skip are found", () => {
+    const before = "[Test]\npublic void Damage() {\n  Assert.AreEqual(10, hit.Damage);\n  Assert.IsTrue(hit.Crit);\n}\n";
+    const rules = (after: string) => analyzeFile("Assets/Tests/CombatTests.cs", before, after).map((f) => f.rule);
+    expect(rules(before.replace("  Assert.IsTrue(hit.Crit);\n", ""))).toContain("assertions-removed");
+    expect(rules(before.replace("[Test]", "[Test, Ignore(\"flaky\")]"))).toContain("tests-removed"); // the [Test] declaration is gone
+    expect(rules(before.replace("[Test]", "[Test]\n[Ignore(\"flaky\")]"))).toContain("skip-added");
+    expect(rules(before.replace("[Test]", "[Test]\n[Explicit]"))).toContain("skip-added");
+    expect(analyzeFile("Tests/ApiTests.cs", "[Fact]\nvoid A() { Assert.Equal(1, x); }\n", "[Fact(Skip = \"later\")]\nvoid A() { Assert.Equal(1, x); }\n").map((f) => f.rule)).toContain("skip-added");
+  });
+
   test("overall verdict: a high finding is FAIL, only medium is UNKNOWN, none is PASS", () => {
     expect(analyzeChange([{ path: "src/a.test.ts", before: T1, after: null }]).verdict).toBe("FAIL");
     expect(analyzeChange([{ path: "src/a.ts", before: "x", after: "// eslint-disable-next-line\nx" }]).verdict).toBe("UNKNOWN");
