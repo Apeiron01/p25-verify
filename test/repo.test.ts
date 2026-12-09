@@ -238,7 +238,7 @@ describe("0.1.6: slow suites, code count, edits in other repositories", () => {
 describe("0.1.7: learning from use (labels, notes, report, weekly reminder)", () => {
   test("approved asks are labelled without content; a miss is noted; the report proposes; SessionStart reminds until it is read", () => {
     const dir = repo();
-    const hook = (f: string) => join(ROOT, "apps/claude-code-plugin/hooks", f);
+    const hook = (f: string) => join(ROOT, "plugin/hooks", f);
     const call = { cwd: dir, session_id: `l${Date.now()}`, tool_name: "Bash", tool_input: { command: "git reset --hard" } };
     for (let i = 0; i < 3; i++) {
       const pre = JSON.parse(node(hook("pretooluse.ts"), [], dir, JSON.stringify(call)).stdout);
