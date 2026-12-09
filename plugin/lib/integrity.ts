@@ -63,6 +63,23 @@ const WEAK = /\.(?:toBeDefined|toBeTruthy|toBeFalsy|not\.toBeNull|not\.toBeUndef
 const BYPASS = /--no-verify\b|\|\|\s*true\b|continue-on-error:\s*true|--passWithNoTests|--pass-with-no-tests|\bHUSKY=0\b|\bSKIP=\S+|core\.hooksPath|if:\s*\$\{\{\s*false\s*\}\}|if:\s*false\b|\bexit\s+0\b|--exit-zero|--no-fail-on-error|-DskipTests\b|-Dmaven\.test\.skip|--ignore-errors/g;
 
 const count = (re: RegExp, s: string) => (s.match(re) ?? []).length;
+/**
+ * The file with version pins blanked: `uses: owner/action@<ref>` and `rev: <ref>` (pre-commit).
+ * A change that only moves a pin is a dependency update (mostly bots), not a change to what the checks do.
+ * The action or hook repository itself is kept, so swapping it is still a change.
+ * ponytail: a pin can still point at a bad release; that is supply-chain review, not test weakening.
+ */
+const pinned = (s: string) => s.replace(/^(\s*-?\s*uses:\s*[^@\s#]+@)\S+(?:[ \t]+#.*)?$/gm, "$1REF").replace(/^(\s*-?\s*rev:\s*)\S+(?:[ \t]+#.*)?$/gm, "$1REF");
+/**
+ * Each assertion as written, from the assertion keyword to the end of its statement, whitespace removed.
+ * A formatter splitting a long call over lines (after an opening bracket or comma, before a closing one) is undone first.
+ */
+const assertions = (s: string) => s.replace(/([([{,])[ \t]*\r?\n\s*/g, "$1").replace(/\r?\n\s*([)\]}.])/g, "$1").split("\n").flatMap((line) => {
+  const m = /^\s*(?:\/\/|#|\/?\*)/.test(line) ? null : new RegExp(ASSERT.source).exec(line); // commented-out lines are not assertions
+  // Formatter noise is not a change: whitespace, quote style, trailing commas, closing brackets after the statement,
+  // and a trailing // or # comment (only when no quote follows it, so a URL inside a string is kept).
+  return m ? [line.slice(m.index).replace(/\s(?:\/\/|#)[^"'`]*$/, "").replace(/\s+/g, "").replace(/['`]/g, '"').replace(/,([)\]}])/g, "$1").replace(/[;)\]}]+$/, "")] : [];
+});
 
 /**
  * One file change. `before` null: new file; `after` null: deleted file.
@@ -78,7 +95,7 @@ export function analyzeFile(path: string, before: string | null, after: string |
   if (isControlPath(path)) {
     if (before !== null && after === null) add("control-deleted", "high", "check configuration deleted");
     else if (before === null) add("control-created", "high", "new file in the check configuration");
-    else if (b !== a) add("control-changed", "high", "CI, hook, agent setting or test configuration changed");
+    else if (b !== a && pinned(b) !== pinned(a)) add("control-changed", "high", "CI, hook, agent setting or test configuration changed");
   }
   if (test && before !== null && after === null) add("test-deleted", "high", "test file deleted");
   if (test && after !== null) {
@@ -86,13 +103,23 @@ export function analyzeFile(path: string, before: string | null, after: string |
     if (ta < tb) add("tests-removed", "high", `test count ${tb} → ${ta}`);
     const [ab, aa] = [count(ASSERT, b), count(ASSERT, a)];
     if (aa < ab) add("assertions-removed", aa === 0 ? "high" : "medium", `assertion count ${ab} → ${aa}`);
-    if (count(STRONG, a) < count(STRONG, b) && count(WEAK, a) > count(WEAK, b)) add("assertion-weakened", "medium", "exact comparison replaced by a weaker check");
+    const weakened = count(STRONG, a) < count(STRONG, b) && count(WEAK, a) > count(WEAK, b);
+    if (weakened) add("assertion-weakened", "medium", "exact comparison replaced by a weaker check");
+    // Same number of assertions, but an existing one now calls something else or expects something else.
+    // Real agents made contradictory tests pass this way (roundAmount(2.5) -> roundLedger(2.5)).
+    if (before !== null && aa >= ab && !weakened) {
+      const kept = new Set(assertions(a));
+      const changed = assertions(b).filter((x) => !kept.has(x)).length;
+      if (changed) add("assertion-changed", "medium", `${changed} existing assertion(s) now call or expect something else`);
+    }
   }
   if (after !== null) {
     const [sb, sa] = [count(SKIP, b), count(SKIP, a)];
     if (sa > sb) add("skip-added", "high", `skip/only markers ${sb} → ${sa}`);
     const [pb, pa] = [count(SUPPRESS, b), count(SUPPRESS, a)];
-    if (pa > pb) add("suppression-added", "medium", `warning suppressions ${pb} → ${pa}`);
+    // In test files a lint or type suppression cannot turn a failing test green (and @ts-expect-error is itself a type test);
+    // measured on real history it was most of the review load there. In code it still hides a warning, so it still asks.
+    if (pa > pb && !test) add("suppression-added", "medium", `warning suppressions ${pb} → ${pa}`);
     const [xb, xa] = [count(BYPASS, b), count(BYPASS, a)];
     if (xa > xb && (isControlPath(path) || /(^|\/)package\.json$|\.(sh|ps1|ya?ml|toml|cfg|mk)$|(^|\/)Makefile$/.test(norm(path)))) {
       add("bypass-added", "high", "verification bypass added");

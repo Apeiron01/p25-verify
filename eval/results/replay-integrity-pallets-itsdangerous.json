@@ -1,0 +1,1443 @@
+{
+  "summary": {
+    "repo": "https://github.com/pallets/itsdangerous.git",
+    "commits": 200,
+    "askedAny": 42,
+    "with assertion-changed": 2,
+    "only assertion-changed": 1
+  },
+  "rows": [
+    {
+      "commit": "672971d66a",
+      "subject": "Merge branch 'stable'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/publish.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "8953020d02",
+      "subject": "Merge branch 'stable'",
+      "findings": []
+    },
+    {
+      "commit": "73ad98e862",
+      "subject": "Merge branch 'stable'",
+      "findings": []
+    },
+    {
+      "commit": "31f46a3469",
+      "subject": "remove previously deprecated code (#406)",
+      "findings": []
+    },
+    {
+      "commit": "4dffa1963f",
+      "subject": "drop end of life python versions (#405)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "117218e006",
+      "subject": "Merge branch 'stable'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/lock.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/pre-commit.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/publish.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-deleted",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        }
+      ]
+    },
+    {
+      "commit": "62fde54d4f",
+      "subject": "update test workflow trigger",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/pre-commit.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "29e0cdfc8c",
+      "subject": "Merge branch 'stable'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "f8459e3d6c",
+      "subject": "Merge branch 'stable'",
+      "findings": []
+    },
+    {
+      "commit": "7f245362a2",
+      "subject": "set up pre-commit lite workflow",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/pre-commit.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "50e6b624d8",
+      "subject": "set up pre-commit lite workflow",
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".github/workflows/pre-commit.yaml",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "7619f94795",
+      "subject": "set up pre-commit lite workflow",
+      "findings": []
+    },
+    {
+      "commit": "0df2193cd6",
+      "subject": "remove pre-commit.ci update",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "d408c5ef2a",
+      "subject": "Merge branch '2.2.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "e962051472",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#396)",
+      "findings": []
+    },
+    {
+      "commit": "3b42a1f39d",
+      "subject": "Bump the github-actions group with 3 updates (#395)",
+      "findings": []
+    },
+    {
+      "commit": "e9881e5523",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#393)",
+      "findings": []
+    },
+    {
+      "commit": "14301495f3",
+      "subject": "Bump the python-requirements group in /requirements with 4 updates (#391)",
+      "findings": []
+    },
+    {
+      "commit": "0f354a34b2",
+      "subject": "Bump the github-actions group with 2 updates (#392)",
+      "findings": []
+    },
+    {
+      "commit": "43e3ac27aa",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#390)",
+      "findings": []
+    },
+    {
+      "commit": "582a23c3bf",
+      "subject": "Bump actions/checkout from 4.1.4 to 4.1.6 in the github-actions group (#388)",
+      "findings": []
+    },
+    {
+      "commit": "fc61ea1e57",
+      "subject": "Bump the python-requirements group in /requirements with 4 updates (#387)",
+      "findings": []
+    },
+    {
+      "commit": "6567d656f0",
+      "subject": "Merge branch '2.2.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "b815a03f39",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#384)",
+      "findings": []
+    },
+    {
+      "commit": "5feb31a83b",
+      "subject": "Bump the github-actions group with 2 updates (#383)",
+      "findings": []
+    },
+    {
+      "commit": "f17d65d685",
+      "subject": "Bump the python-requirements group in /requirements with 5 updates (#382)",
+      "findings": []
+    },
+    {
+      "commit": "f824f3d955",
+      "subject": "Bump the python-requirements group in /requirements with 4 updates (#381)",
+      "findings": []
+    },
+    {
+      "commit": "4f269f6f04",
+      "subject": "Bump the github-actions group with 4 updates (#380)",
+      "findings": []
+    },
+    {
+      "commit": "1285985dac",
+      "subject": "unignore upload/download-artifact",
+      "findings": []
+    },
+    {
+      "commit": "3ddb1ce418",
+      "subject": "Merge remote-tracking branch 'origin/2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "060bb1cb68",
+      "subject": "release 2.2.0 (#379)",
+      "findings": []
+    },
+    {
+      "commit": "2f69e841d2",
+      "subject": "support FIPS builds without SHA-1 (#378)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "tests/test_itsdangerous/test_serializer.py",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "93ae366874",
+      "subject": "change entry for generic serializer",
+      "findings": []
+    },
+    {
+      "commit": "135eb234ed",
+      "subject": "Generic serializer (#377)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "src/itsdangerous/serializer.py",
+          "severity": "medium",
+          "detail": "warning suppressions 3 → 4"
+        }
+      ]
+    },
+    {
+      "commit": "385c0eb750",
+      "subject": "type `Serializer` as generic (#374)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "src/itsdangerous/serializer.py",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 3"
+        }
+      ]
+    },
+    {
+      "commit": "bc88e945d3",
+      "subject": "improve typing (#373)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "0f15cf139d",
+      "subject": "fix pr link",
+      "findings": []
+    },
+    {
+      "commit": "53efacdf11",
+      "subject": "drop support for Python 3.7 (#372)",
+      "findings": []
+    },
+    {
+      "commit": "1e9550e9c3",
+      "subject": "deprecate `__version__` (#371)",
+      "findings": []
+    },
+    {
+      "commit": "05c805fce5",
+      "subject": "update project files (#369)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/lock.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/publish.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "7c6286ed21",
+      "subject": "Bump actions/checkout from 3.5.3 to 3.6.0 (#359)",
+      "findings": []
+    },
+    {
+      "commit": "3c90c62161",
+      "subject": "Bump slsa-framework/slsa-github-generator from 1.7.0 to 1.9.0 (#358)",
+      "findings": []
+    },
+    {
+      "commit": "cd1c4226cf",
+      "subject": "Bump pypa/gh-action-pypi-publish from 1.8.8 to 1.8.10 (#357)",
+      "findings": []
+    },
+    {
+      "commit": "fdd143efad",
+      "subject": "Bump actions/setup-python from 4.6.1 to 4.7.0 (#355)",
+      "findings": []
+    },
+    {
+      "commit": "ca9209cc5e",
+      "subject": "Bump pypa/gh-action-pypi-publish from 1.8.7 to 1.8.8 (#356)",
+      "findings": []
+    },
+    {
+      "commit": "5837e6decb",
+      "subject": "Bump actions/checkout from 3.5.2 to 3.5.3 (#352)",
+      "findings": []
+    },
+    {
+      "commit": "cd942b71c2",
+      "subject": "Bump slsa-framework/slsa-github-generator from 1.6.0 to 1.7.0 (#351)",
+      "findings": []
+    },
+    {
+      "commit": "cde4433854",
+      "subject": "Bump pypa/gh-action-pypi-publish from 1.8.6 to 1.8.7 (#350)",
+      "findings": []
+    },
+    {
+      "commit": "eec13be7d1",
+      "subject": "Bump dessant/lock-threads from 4.0.0 to 4.0.1 (#349)",
+      "findings": []
+    },
+    {
+      "commit": "0ab63df673",
+      "subject": "switch to flit build backend (#348)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "aef6c59378",
+      "subject": "Merge branch '2.1.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "620efc9d12",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "5bbe1b4081",
+      "subject": "Bump actions/setup-python from 4.6.0 to 4.6.1 (#345)",
+      "findings": []
+    },
+    {
+      "commit": "ba7a71a8f0",
+      "subject": "Bump pypa/gh-action-pypi-publish from 1.8.5 to 1.8.6 (#344)",
+      "findings": []
+    },
+    {
+      "commit": "edc80db53b",
+      "subject": "Bump slsa-framework/slsa-github-generator from 1.5.0 to 1.6.0 (#343)",
+      "findings": []
+    },
+    {
+      "commit": "6423621bb7",
+      "subject": "Bump pypa/gh-action-pypi-publish from 1.8.4 to 1.8.5 (#340)",
+      "findings": []
+    },
+    {
+      "commit": "86607bfe38",
+      "subject": "Bump actions/checkout from 3.5.0 to 3.5.2 (#338)",
+      "findings": []
+    },
+    {
+      "commit": "1bb0c0fe17",
+      "subject": "Bump actions/setup-python from 4.5.0 to 4.6.0 (#339)",
+      "findings": []
+    },
+    {
+      "commit": "697d9a5a10",
+      "subject": "Bump pypa/gh-action-pypi-publish from 1.6.4 to 1.8.4 (#335)",
+      "findings": []
+    },
+    {
+      "commit": "1114d2e135",
+      "subject": "Bump actions/cache from 3.2.6 to 3.3.1 (#336)",
+      "findings": []
+    },
+    {
+      "commit": "24a353da8e",
+      "subject": "Bump actions/checkout from 3.3.0 to 3.5.0 (#334)",
+      "findings": []
+    },
+    {
+      "commit": "de09cad488",
+      "subject": "Bump slsa-framework/slsa-github-generator from 1.4.0 to 1.5.0 (#331)",
+      "findings": []
+    },
+    {
+      "commit": "ae73725fc9",
+      "subject": "Bump actions/cache from 3.2.4 to 3.2.6 (#332)",
+      "findings": []
+    },
+    {
+      "commit": "c7a1848094",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "d95cf3fd94",
+      "subject": "Bump actions/cache from 3.2.3 to 3.2.4 (#329)",
+      "findings": []
+    },
+    {
+      "commit": "78471df06e",
+      "subject": "Bump actions/setup-python from 4.4.0 to 4.5.0 (#328)",
+      "findings": []
+    },
+    {
+      "commit": "4d342cb6c6",
+      "subject": "Merge branch '2.1.x'",
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".github/workflows/publish.yaml",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "6ebe1acaab",
+      "subject": "switch to pyproject.toml (#326)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "49ca689daa",
+      "subject": "set workflow permissions",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/lock.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "78cf8f0fcb",
+      "subject": "Merge branch '2.1.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "2fc49a4a46",
+      "subject": "Bump dessant/lock-threads from 3 to 4 (#324)",
+      "findings": []
+    },
+    {
+      "commit": "54f804eb39",
+      "subject": "Bump actions/cache from 3.0.11 to 3.2.2 (#323)",
+      "findings": []
+    },
+    {
+      "commit": "931237a806",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "aa7e016aae",
+      "subject": "Bump actions/cache from 3.0.9 to 3.0.11 (#319)",
+      "findings": []
+    },
+    {
+      "commit": "6312a21c5c",
+      "subject": "Bump actions/cache from 3.0.8 to 3.0.9 (#316)",
+      "findings": []
+    },
+    {
+      "commit": "e3f8053645",
+      "subject": "Bump actions/cache from 3.0.5 to 3.0.8 (#314)",
+      "findings": []
+    },
+    {
+      "commit": "13047062df",
+      "subject": "Merge pull request #312 from pallets/dependabot/github_actions/actions/cache-3.0.5",
+      "findings": []
+    },
+    {
+      "commit": "484d5e6d3c",
+      "subject": "Merge pull request #311 from pallets/dependabot/github_actions/actions/cache-3.0.4",
+      "findings": []
+    },
+    {
+      "commit": "15af694f6a",
+      "subject": "Merge pull request #310 from pallets/dependabot/github_actions/actions/setup-python-4",
+      "findings": []
+    },
+    {
+      "commit": "8d51791886",
+      "subject": "Merge pull request #307 from pallets/dependabot/github_actions/actions/cache-3.0.3",
+      "findings": []
+    },
+    {
+      "commit": "6be730c63e",
+      "subject": "Merge pull request #306 from pallets/dependabot/github_actions/actions/cache-3.0.2",
+      "findings": []
+    },
+    {
+      "commit": "1e8135ebc5",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "ffe1fd6047",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "092202a967",
+      "subject": "Merge pull request #303 from pallets/dependabot/github_actions/actions/checkout-3",
+      "findings": []
+    },
+    {
+      "commit": "9127b08a44",
+      "subject": "Merge pull request #302 from pallets/dependabot/github_actions/actions/cache-3.0.1",
+      "findings": []
+    },
+    {
+      "commit": "fca4d63c1c",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "4712ab6f5b",
+      "subject": "start version 2.2.0",
+      "findings": []
+    },
+    {
+      "commit": "f0daa0833c",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "fbdc27c263",
+      "subject": "Merge branch '2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "2ec0dbb46b",
+      "subject": "Merge pull request #297 from pallets/release-2.1.1",
+      "findings": []
+    },
+    {
+      "commit": "3d3dc9f042",
+      "subject": "Merge remote-tracking branch 'origin/2.1.x'",
+      "findings": []
+    },
+    {
+      "commit": "4f5cd46ce5",
+      "subject": "Merge pull request #295 from pallets/dependabot/github_actions/actions/setup-python-3",
+      "findings": []
+    },
+    {
+      "commit": "733783b408",
+      "subject": "updates go to 2.1.x",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "bfafa6541a",
+      "subject": "Merge pull request #288 from pallets/release-2.1.0",
+      "findings": []
+    },
+    {
+      "commit": "a95d94a255",
+      "subject": "unpin pytest",
+      "findings": []
+    },
+    {
+      "commit": "bd57b17d23",
+      "subject": "Merge branch '2.0.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "8abfce3e0e",
+      "subject": "Merge branch '2.0.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "1672caec07",
+      "subject": "Merge branch '2.0.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/lock.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "233527d38b",
+      "subject": "Merge pull request #273 from pallets/remove-deprecated-code",
+      "findings": [
+        {
+          "rule": "test-deleted",
+          "path": "tests/test_itsdangerous/test_jws.py",
+          "severity": "high",
+          "detail": "test file deleted"
+        }
+      ]
+    },
+    {
+      "commit": "7443b9119b",
+      "subject": "Merge pull request #272 from pallets/drop-python-3.6",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "2f3e08104e",
+      "subject": "Merge branch '2.0.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "8baf0b40cb",
+      "subject": "Merge branch '2.0.x'",
+      "findings": []
+    },
+    {
+      "commit": "0e13d6613a",
+      "subject": "Merge branch '2.0.x'",
+      "findings": []
+    },
+    {
+      "commit": "98af2f4cb5",
+      "subject": "Merge pull request #261 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "51c7986546",
+      "subject": "Merge pull request #259 from pallets/dependabot/pip/tox-3.24.3",
+      "findings": []
+    },
+    {
+      "commit": "e671c0f42f",
+      "subject": "Merge pull request #260 from pallets/dependabot/pip/pre-commit-2.14.1",
+      "findings": []
+    },
+    {
+      "commit": "1cebfc9ef7",
+      "subject": "Merge pull request #258 from pallets/dependabot/pip/pytest-6.2.5",
+      "findings": []
+    },
+    {
+      "commit": "b10f4af140",
+      "subject": "Merge remote-tracking branch 'origin/2.0.x'",
+      "findings": []
+    },
+    {
+      "commit": "259d77e03d",
+      "subject": "Merge pull request #251 from pallets/dependabot/pip/sphinx-4.1.2",
+      "findings": []
+    },
+    {
+      "commit": "7259e64f8e",
+      "subject": "Merge pull request #252 from pallets/dependabot/pip/tox-3.24.1",
+      "findings": []
+    },
+    {
+      "commit": "849c9a8e38",
+      "subject": "Merge pull request #253 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "2576678e71",
+      "subject": "Merge pull request #248 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "038c65150e",
+      "subject": "Merge pull request #246 from pallets/dependabot/pip/pip-tools-6.2.0",
+      "findings": []
+    },
+    {
+      "commit": "a14b2b19b3",
+      "subject": "Merge pull request #247 from pallets/dependabot/pip/mypy-0.910",
+      "findings": []
+    },
+    {
+      "commit": "b1e32ca0a7",
+      "subject": "Merge pull request #245 from pallets/dependabot/pip/pre-commit-2.13.0",
+      "findings": []
+    },
+    {
+      "commit": "005d16a946",
+      "subject": "Merge branch '2.0.x'",
+      "findings": []
+    },
+    {
+      "commit": "b46ebef579",
+      "subject": "Merge branch '2.0.x'",
+      "findings": []
+    },
+    {
+      "commit": "b42e478a92",
+      "subject": "Merge remote-tracking branch 'origin/2.0.x'",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "d21128d161",
+      "subject": "start version 2.1.0.dev0",
+      "findings": []
+    },
+    {
+      "commit": "0f372436f4",
+      "subject": "start version 2.0.1.dev0",
+      "findings": []
+    },
+    {
+      "commit": "d101100c39",
+      "subject": "Merge pull request #235 from pallets/release-2.0.0",
+      "findings": []
+    },
+    {
+      "commit": "d1722ea35b",
+      "subject": "Merge pull request #234 from pallets/pre-commit-ci-schedule",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "acbc456c91",
+      "subject": "Merge pull request #233 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "c0e6b484a6",
+      "subject": "Merge pull request #232 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "477f42c3e7",
+      "subject": "Merge pull request #231 from pallets/dependabot/pip/pre-commit-2.12.1",
+      "findings": []
+    },
+    {
+      "commit": "4c57181a9a",
+      "subject": "Merge pull request #230 from pallets/dependabot/add-v2-config-file",
+      "findings": []
+    },
+    {
+      "commit": "1a50682443",
+      "subject": "Merge pull request #229 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "5220a78b4d",
+      "subject": "Merge pull request #228 from pallets/release-2.0.0rc2",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "195e5f7730",
+      "subject": "mention itsdangerous in deprecation message",
+      "findings": []
+    },
+    {
+      "commit": "05e5f04851",
+      "subject": "Merge pull request #227 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "30cb9602fd",
+      "subject": "Merge pull request #226 from pallets/dependabot/pip/urllib3-1.26.4",
+      "findings": []
+    },
+    {
+      "commit": "7b987f4eca",
+      "subject": "Merge pull request #225 from pallets/pre-commit-ci-update-config",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "4c3a0ffc98",
+      "subject": "Merge pull request #223 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "2d8e5b9ea3",
+      "subject": "Merge pull request #222 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "21e6d37d0d",
+      "subject": "Merge pull request #220 from pallets/dependabot/pip/mypy-0.812",
+      "findings": []
+    },
+    {
+      "commit": "febee9f10f",
+      "subject": "Merge pull request #221 from pallets/dependabot/pip/sphinx-3.5.1",
+      "findings": []
+    },
+    {
+      "commit": "187dcdf128",
+      "subject": "Merge pull request #219 from pallets/dependabot/pip/tox-3.22.0",
+      "findings": []
+    },
+    {
+      "commit": "a71806e8f7",
+      "subject": "Merge pull request #218 from pallets/consistency",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "c23001855d",
+      "subject": "prerelease version 2.0.0rc1",
+      "findings": []
+    },
+    {
+      "commit": "4bda48f53f",
+      "subject": "reduce lock schedule to daily",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/lock.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "2048fdd387",
+      "subject": "add lock threads workflow",
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".github/workflows/lock.yaml",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "3d0b87ec0e",
+      "subject": "Merge pull request #217 from pallets/update-project",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "b2ebe981e2",
+      "subject": "Merge pull request #216 from pallets/pre-commit-ci-update-config",
+      "findings": []
+    },
+    {
+      "commit": "efaa1c2aa3",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#215)",
+      "findings": []
+    },
+    {
+      "commit": "ceb886aa5b",
+      "subject": "Merge pull request #213 from pallets/dependabot/pip/pre-commit-2.10.0",
+      "findings": []
+    },
+    {
+      "commit": "953be63fe3",
+      "subject": "Merge pull request #211 from pallets/dependabot/pip/pytest-6.2.2",
+      "findings": []
+    },
+    {
+      "commit": "f6f59ed43a",
+      "subject": "Merge pull request #214 from pallets/dependabot/pip/sphinx-3.4.3",
+      "findings": []
+    },
+    {
+      "commit": "95571560ef",
+      "subject": "Merge pull request #212 from pallets/dependabot/pip/freezegun-1.1.0",
+      "findings": []
+    },
+    {
+      "commit": "04b30ef6f2",
+      "subject": "Merge pull request #209 from pallets/dependabot/pip/tox-3.21.3",
+      "findings": []
+    },
+    {
+      "commit": "bd2777d100",
+      "subject": "Merge pull request #210 from pallets/dependabot/pip/mypy-0.800",
+      "findings": []
+    },
+    {
+      "commit": "a3cad5506f",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#203)",
+      "findings": []
+    },
+    {
+      "commit": "00cc5c7277",
+      "subject": "Merge pull request #208 from pallets/dependabot/pip/pre-commit-2.9.3",
+      "findings": []
+    },
+    {
+      "commit": "05d08f9c81",
+      "subject": "Merge pull request #207 from pallets/dependabot/pip/pip-tools-5.5.0",
+      "findings": []
+    },
+    {
+      "commit": "d96b2afca6",
+      "subject": "Merge pull request #206 from pallets/dependabot/pip/pytest-6.2.1",
+      "findings": []
+    },
+    {
+      "commit": "9d54f749ac",
+      "subject": "Merge pull request #205 from pallets/dependabot/pip/sphinx-3.4.1",
+      "findings": []
+    },
+    {
+      "commit": "5dc90166c3",
+      "subject": "Merge pull request #202 from pallets/dependabot/pip/pip-tools-5.4.0",
+      "findings": []
+    },
+    {
+      "commit": "2acf899bb3",
+      "subject": "Merge pull request #201 from pallets/dependabot/pip/pre-commit-2.9.2",
+      "findings": []
+    },
+    {
+      "commit": "e5f89f1949",
+      "subject": "Merge pull request #200 from pallets/dependabot/pip/sphinx-3.3.1",
+      "findings": []
+    },
+    {
+      "commit": "8206d1190e",
+      "subject": "[pre-commit.ci] pre-commit autoupdate (#199)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "dcf5fdef9b",
+      "subject": "[pre-commit.ci] pre-commit autoupdate",
+      "findings": []
+    },
+    {
+      "commit": "ee5108e988",
+      "subject": "Merge pull request #195 from pallets/dependabot/pip/pre-commit-2.8.2",
+      "findings": []
+    },
+    {
+      "commit": "c17885091c",
+      "subject": "Merge pull request #196 from pallets/dependabot/pip/pytest-6.1.2",
+      "findings": []
+    },
+    {
+      "commit": "f439d83e23",
+      "subject": "Merge pull request #197 from pallets/dependabot/pip/tox-3.20.1",
+      "findings": []
+    },
+    {
+      "commit": "9649c7ab4a",
+      "subject": "Merge pull request #194 from pallets/dependabot/pip/mypy-0.790",
+      "findings": []
+    },
+    {
+      "commit": "b45bad49e8",
+      "subject": "Merge pull request #192 from pallets/dependabot/pip/pytest-6.1.0",
+      "findings": []
+    },
+    {
+      "commit": "fa0703b775",
+      "subject": "Merge pull request #191 from pallets/dependabot/pip/pytest-6.0.2",
+      "findings": []
+    },
+    {
+      "commit": "474e6ed489",
+      "subject": "Merge pull request #190 from pallets/dependabot/pip/tox-3.20.0",
+      "findings": []
+    },
+    {
+      "commit": "928a412772",
+      "subject": "Merge pull request #189 from pallets/dependabot/pip/freezegun-1.0.0",
+      "findings": []
+    },
+    {
+      "commit": "6785c5edf4",
+      "subject": "add typing with mypy",
+      "findings": []
+    },
+    {
+      "commit": "4559e76d63",
+      "subject": "Merge pull request #186 from pallets/typing",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "src/itsdangerous/timed.py",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 3"
+        },
+        {
+          "rule": "assertion-changed",
+          "path": "tests/test_itsdangerous/test_serializer.py",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tox.ini",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "e0e50841f9",
+      "subject": "add CONTRIBUTING.rst (#188)",
+      "findings": []
+    },
+    {
+      "commit": "b2ac67e17e",
+      "subject": "Merge pull request #184 from pallets/dependabot/pip/pre-commit-2.7.1",
+      "findings": []
+    },
+    {
+      "commit": "97b5efe148",
+      "subject": "Merge pull request #183 from pallets/dependabot/pip/sphinx-3.2.1",
+      "findings": []
+    },
+    {
+      "commit": "d42e21ffc2",
+      "subject": "Merge pull request #182 from pallets/dependabot/pip/sphinx-3.2.0",
+      "findings": []
+    },
+    {
+      "commit": "224a0d62c0",
+      "subject": "Merge pull request #181 from pallets/dependabot/pip/tox-3.19.0",
+      "findings": []
+    },
+    {
+      "commit": "13b06a0668",
+      "subject": "Merge pull request #180 from pallets/dependabot/pip/pytest-6.0.1",
+      "findings": []
+    },
+    {
+      "commit": "2dd9fbcb84",
+      "subject": "Merge pull request #179 from pallets/dependabot/pip/tox-3.18.1",
+      "findings": []
+    },
+    {
+      "commit": "884744e02c",
+      "subject": "Merge pull request #178 from pallets/dependabot/pip/pytest-6.0.0",
+      "findings": []
+    },
+    {
+      "commit": "3a18c9e91b",
+      "subject": "Merge pull request #177 from pallets/dependabot/pip/tox-3.18.0",
+      "findings": []
+    },
+    {
+      "commit": "81d6e2d17e",
+      "subject": "Merge pull request #176 from pallets/dependabot/pip/tox-3.17.1",
+      "findings": []
+    },
+    {
+      "commit": "0f242ab78e",
+      "subject": "Merge pull request #175 from pallets/dependabot/pip/tox-3.17.0",
+      "findings": []
+    },
+    {
+      "commit": "4b72d7ebf5",
+      "subject": "Merge pull request #174 from pallets/dependabot/pip/sphinx-3.1.2",
+      "findings": []
+    },
+    {
+      "commit": "d43f85102b",
+      "subject": "Merge pull request #173 from pallets/dependabot/pip/pre-commit-2.6.0",
+      "findings": []
+    },
+    {
+      "commit": "d23c2c2ab2",
+      "subject": "update metadata",
+      "findings": []
+    },
+    {
+      "commit": "c8542fee57",
+      "subject": "pre-release version 2.0.0a1",
+      "findings": []
+    },
+    {
+      "commit": "9e2ce23eca",
+      "subject": "Merge pull request #172 from pallets/dependabot/pip/tox-3.16.1",
+      "findings": []
+    },
+    {
+      "commit": "4b1172198b",
+      "subject": "Merge pull request #171 from pallets/dependabot/pip/tox-3.16.0",
+      "findings": []
+    },
+    {
+      "commit": "5693997be6",
+      "subject": "Merge pull request #170 from pallets/dependabot/pip/sphinx-3.1.1",
+      "findings": []
+    },
+    {
+      "commit": "afe862c11f",
+      "subject": "Merge pull request #169 from pallets/dependabot/pip/pre-commit-2.5.1",
+      "findings": []
+    },
+    {
+      "commit": "06ea0f170c",
+      "subject": "Merge pull request #168 from pallets/dependabot/pip/pre-commit-2.5.0",
+      "findings": []
+    },
+    {
+      "commit": "4c154b080e",
+      "subject": "Merge pull request #167 from pallets/dependabot/pip/sphinx-3.1.0",
+      "findings": []
+    },
+    {
+      "commit": "df984c7a4d",
+      "subject": "Merge pull request #166 from pallets/dependabot/pip/tox-3.15.2",
+      "findings": []
+    },
+    {
+      "commit": "dabbc5742a",
+      "subject": "Merge pull request #165 from pallets/dependabot/pip/pytest-5.4.3",
+      "findings": []
+    },
+    {
+      "commit": "40884060e9",
+      "subject": "Bump sphinx from 3.0.3 to 3.0.4 (#164)",
+      "findings": []
+    },
+    {
+      "commit": "6d95a9fcec",
+      "subject": "fix pip update on Windows",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "73e252d0a2",
+      "subject": "Merge pull request #163 from pallets/dependabot/pip/tox-3.15.1",
+      "findings": []
+    },
+    {
+      "commit": "d2871e872d",
+      "subject": "Merge pull request #162 from pallets/test-envs",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "39ce571756",
+      "subject": "Merge pull request #161 from pallets/pip-compile",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".pre-commit-config.yaml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "473173b2d1",
+      "subject": "remove test status link",
+      "findings": []
+    },
+    {
+      "commit": "b0545d77e5",
+      "subject": "Merge pull request #160 from pallets/github-actions",
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".github/workflows/tests.yaml",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    }
+  ]
+}

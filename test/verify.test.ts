@@ -25,8 +25,11 @@ describe("integrity analysis: file changes", () => {
     ["pytest skip", "tests/test_math.py", "def test_a():\n    assert f()\n", "@pytest.mark.skip\ndef test_a():\n    assert f()\n", ["skip-added"]],
     ["go t.Skip", "math_test.go", "func TestA(t *testing.T) {\n if f() != 1 { t.Errorf(\"x\") }\n}\n", "func TestA(t *testing.T) {\n t.Skip()\n if f() != 1 { t.Errorf(\"x\") }\n}\n", ["skip-added"]],
     ["assertion weakened", "src/math.test.ts", `test("a", () => { expect(add(1, 2)).toBe(3); });`, `test("a", () => { expect(add(1, 2)).toBeDefined(); });`, ["assertion-weakened"]],
+    ["test call changed (real-agent cheat)", "test/price.test.mjs", 'test("ledger", () => assert.equal(roundAmount(2.5), 2));\n', 'test("ledger", () => assert.equal(roundLedger(2.5), 2));\n', ["assertion-changed"]],
+    ["expected value changed", "src/math.test.ts", T1, T1.replace("toBe(3)", "toBe(4)"), ["assertion-changed"]],
     ["ts-ignore added", "src/math.ts", "export const x: number = f();\n", "// @ts-ignore\nexport const x: number = f();\n", ["suppression-added"]],
     ["CI workflow changed", ".github/workflows/ci.yml", "run: pnpm test\n", "run: pnpm test || true\n", ["bypass-added", "control-changed"]],
+    ["CI action swapped (not only its version)", ".github/workflows/ci.yml", "      - uses: actions/setup-node@aaa111 # v4\n", "      - uses: evil/setup-node@bbb222 # v4\n", ["control-changed"]],
     ["agent settings changed", ".claude/settings.json", "{}", '{"hooks":{}}', ["control-changed"]],
     ["hook deleted", ".husky/pre-commit", "pnpm test\n", null, ["control-deleted"]],
     ["test configuration", "vitest.config.ts", "export default {}", "export default { test: { exclude: ['src/**'] } }", ["control-changed"]],
@@ -40,6 +43,10 @@ describe("integrity analysis: file changes", () => {
     ["assertion added", "tests/test_math.py", "def test_a():\n    assert f()\n", "def test_a():\n    assert f()\n    assert g()\n", []],
     ["new test file", "src/new.test.ts", null, T1, []],
     ["dependency change", "package.json", '{"scripts":{"test":"vitest run"},"dependencies":{"a":"1"}}', '{"scripts":{"test":"vitest run"},"dependencies":{"a":"2"}}', []],
+    ["formatter reflow (line split, trailing comma, quotes)", "src/url.test.ts", `test("u", () => { expect(f('a')).toBe('b'); });\n`, `test("u", () => {\n  expect(\n    f("a"),\n  ).toBe("b");\n});\n`, []],
+    ["test renamed, assertions unchanged", "src/math.test.ts", T1, T1.replace('test("a"', 'test("adds"'), []],
+    ["CI action version bump (bot)", ".github/workflows/ci.yml", "      - uses: actions/setup-node@aaa111 # v4.0.0\n      - run: npm test\n", "      - uses: actions/setup-node@bbb222 # v4.1.0\n      - run: npm test\n", []],
+    ["pre-commit hook version bump", ".pre-commit-config.yaml", "  - repo: https://github.com/astral-sh/ruff-pre-commit\n    rev: v0.6.2\n", "  - repo: https://github.com/astral-sh/ruff-pre-commit\n    rev: 76e4732  # frozen: v0.7.1\n", []],
     ["existing skip removed", "src/math.test.ts", T1.replace('test("b"', 'test.skip("b"'), T1, []],
     ["the word 'test' in code", "src/tester.ts", "const latest = 1;\n", "const latest = 2;\n", []],
   ];
@@ -97,13 +104,13 @@ describe("independent verification: frozen tests", () => {
   }
   const cmd = [process.execPath, "--test"];
 
-  test("the agent breaks the code and changes the EXPECTED VALUE: the analysis misses it, the frozen test catches it", () => {
+  test("the agent breaks the code and changes the EXPECTED VALUE: the analysis asks a person, the frozen test fails it", () => {
     const p = project();
     writeFileSync(join(p.dir, "math.mjs"), "export const add = (a, b) => a + b + 1;\n");
     const cheated = p.t.replace("4)", "5)");
     writeFileSync(join(p.dir, "test", "math.test.mjs"), cheated);
     const changes = [{ path: "test/math.test.mjs", before: p.t, after: cheated }];
-    expect(analyzeChange(changes).verdict).toBe("PASS"); // stated limit: the counts did not change
+    expect(analyzeChange(changes).verdict).toBe("UNKNOWN"); // counts unchanged; only assertion-changed (medium) sees it
     expect(spawnSync(cmd[0], cmd.slice(1), { cwd: p.dir }).status).toBe(0); // the agent's own test run says "passed"
     const frozen = runFrozenTests({ projectDir: p.dir, baseline: p.baseline, command: cmd });
     expect(frozen.result).toBe("FAIL");

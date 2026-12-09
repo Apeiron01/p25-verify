@@ -1,0 +1,1314 @@
+{
+  "summary": {
+    "repo": "https://github.com/sindresorhus/ky.git",
+    "commits": 200,
+    "askedAny": 27,
+    "with assertion-changed": 0,
+    "only assertion-changed": 0
+  },
+  "rows": [
+    {
+      "commit": "3541888878",
+      "subject": "2.2.0",
+      "findings": []
+    },
+    {
+      "commit": "242c32728a",
+      "subject": "Let a `beforeRetry` hook change per-attempt options",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "test-d/hooks.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 5"
+        }
+      ]
+    },
+    {
+      "commit": "d9ddb03b44",
+      "subject": "Fix CI",
+      "findings": []
+    },
+    {
+      "commit": "d93adf85d1",
+      "subject": "Run the browser tests and static checks once in CI",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/main.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "a5ed57b189",
+      "subject": "Refactor",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/utils/is.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 1 → 2"
+        }
+      ]
+    },
+    {
+      "commit": "7f0137dc42",
+      "subject": "Report the sent request for a hook's response, and finish the cross-realm and `null` checks",
+      "findings": []
+    },
+    {
+      "commit": "13c8da559c",
+      "subject": "Stop surfacing progress callback errors",
+      "findings": [
+        {
+          "rule": "tests-removed",
+          "path": "test/response-size.ts",
+          "severity": "high",
+          "detail": "test count 34 → 33"
+        },
+        {
+          "rule": "tests-removed",
+          "path": "test/stream.ts",
+          "severity": "high",
+          "detail": "test count 47 → 42"
+        },
+        {
+          "rule": "tests-removed",
+          "path": "test/type-guards.ts",
+          "severity": "high",
+          "detail": "test count 7 → 6"
+        }
+      ]
+    },
+    {
+      "commit": "55599c8980",
+      "subject": "Run `beforeError` for a `beforeRetry` abort and share the body-wrapping check",
+      "findings": []
+    },
+    {
+      "commit": "3ded2aad45",
+      "subject": "Tweaks",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/index.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 2 → 3"
+        },
+        {
+          "rule": "tests-removed",
+          "path": "test/hooks.ts",
+          "severity": "high",
+          "detail": "test count 249 → 245"
+        }
+      ]
+    },
+    {
+      "commit": "692c435754",
+      "subject": "Restore the retry-only marker condition and cover the remaining cases",
+      "findings": []
+    },
+    {
+      "commit": "58233f1320",
+      "subject": "Explain both causes of a missing response and document the new validation",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "test-d/fetch-extensions.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "33462fcbf8",
+      "subject": "Reject a nullish hook list instead of treating it as absent",
+      "findings": []
+    },
+    {
+      "commit": "4cc6698cf3",
+      "subject": "Recognise a cross-realm `beforeRetry` error and keep the retried error as the cause",
+      "findings": []
+    },
+    {
+      "commit": "deb5a331d0",
+      "subject": "Release the body when a predicate throws, an abort wins, or a response cannot be decorated",
+      "findings": []
+    },
+    {
+      "commit": "6e275943bf",
+      "subject": "Type-check `onDownloadProgress` before the request is sent",
+      "findings": []
+    },
+    {
+      "commit": "d4ce7b12c5",
+      "subject": "Fix docs",
+      "findings": []
+    },
+    {
+      "commit": "16b5936d6a",
+      "subject": "Check the callbacks before the constructor uses them and reject an array `hooks`",
+      "findings": []
+    },
+    {
+      "commit": "74224d8b27",
+      "subject": "Make a non-Error progress-callback throw non-retriable too",
+      "findings": []
+    },
+    {
+      "commit": "619c42765f",
+      "subject": "Name the request that was sent on every `TimeoutError`",
+      "findings": []
+    },
+    {
+      "commit": "8a3a9cfecc",
+      "subject": "Advertise the shortcut media type on the attempt that produced the response",
+      "findings": []
+    },
+    {
+      "commit": "6b6756935c",
+      "subject": "Validate the callbacks and the input",
+      "findings": [
+        {
+          "rule": "tests-removed",
+          "path": "test/response-consumption.ts",
+          "severity": "high",
+          "detail": "test count 11 → 10"
+        }
+      ]
+    },
+    {
+      "commit": "01b0839916",
+      "subject": "Recognise another copy of Ky: the stop symbol and the retry marker",
+      "findings": []
+    },
+    {
+      "commit": "0b1f462c6d",
+      "subject": "Progress from a declared content-length, and a throwing callback is never retried",
+      "findings": []
+    },
+    {
+      "commit": "bd0e26f27c",
+      "subject": "Accept a cross-realm `beforeError` error and validate a `ky.retry({delay})`",
+      "findings": []
+    },
+    {
+      "commit": "0a9cbb1a3f",
+      "subject": "Report a `hooks` option that is not an object",
+      "findings": []
+    },
+    {
+      "commit": "3f0e330dba",
+      "subject": "Honour a late abort, count a no-op `content-encoding`, and keep wrapped headers immutable",
+      "findings": []
+    },
+    {
+      "commit": "a0eeae216e",
+      "subject": "Resolve leftover `replaceOption()` wrappers, name the request behind a response, and advertise the media types",
+      "findings": []
+    },
+    {
+      "commit": "23ca56439a",
+      "subject": "Skip wrapping a body a hook read, and read a past reset epoch as a timestamp",
+      "findings": []
+    },
+    {
+      "commit": "d89c8c8d70",
+      "subject": "Count a compressed response as unknown, deep-copy context, and isolate `init` hook assignments",
+      "findings": []
+    },
+    {
+      "commit": "5b7080a135",
+      "subject": "Explain a missing response and give `extend(fn)` a deep copy of the parent defaults",
+      "findings": []
+    },
+    {
+      "commit": "f3b1f7d9c6",
+      "subject": "Skip upload progress wrapping for Request-like results and use the cross-realm guards",
+      "findings": []
+    },
+    {
+      "commit": "38bbe4ede3",
+      "subject": "Treat a null `searchParams` assigned by an `init` hook as absent",
+      "findings": []
+    },
+    {
+      "commit": "d9774cf8d5",
+      "subject": "Validate the retry options and forward every fetch-only extension",
+      "findings": []
+    },
+    {
+      "commit": "f44674586a",
+      "subject": "Reject invalid `timeout` and `totalTimeout` values",
+      "findings": []
+    },
+    {
+      "commit": "8d8e7a4db6",
+      "subject": "Harden",
+      "findings": []
+    },
+    {
+      "commit": "ff0155d6e9",
+      "subject": "Normalize mutable init hook options",
+      "findings": []
+    },
+    {
+      "commit": "8778439c9f",
+      "subject": "Improve docs",
+      "findings": []
+    },
+    {
+      "commit": "fa0eac4cee",
+      "subject": "Skip a needless request rebuild, report an unknown total as zero, and fix two stale tests",
+      "findings": []
+    },
+    {
+      "commit": "a2dfbd7ec1",
+      "subject": "Surface progress callback errors instead of a NetworkError",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/core/Ky.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 16 → 17"
+        }
+      ]
+    },
+    {
+      "commit": "83c711cb7f",
+      "subject": "Detect request stream support in Bun and Deno, and cover the pipeline with tests",
+      "findings": [
+        {
+          "rule": "test-deleted",
+          "path": "test/abort-retry.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/body-regressions.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "tests-removed",
+          "path": "test/fetch.ts",
+          "severity": "high",
+          "detail": "test count 44 → 42"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/forced-retry-body.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/formdata-boundary.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/option-regressions.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/request-replacement-cleanup.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/retry-request-body.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/stream-replacement.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/upload-cleanup.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        }
+      ]
+    },
+    {
+      "commit": "de278ae6e0",
+      "subject": "Preserve a user cancellation across retry decisions and report the bytes that arrived",
+      "findings": []
+    },
+    {
+      "commit": "ec3d17f909",
+      "subject": "Release the bodies a caller cannot reach and stop sharing search parameters",
+      "findings": []
+    },
+    {
+      "commit": "d1c921f3b8",
+      "subject": "Honour a server retry-timing header when `shouldRetry` allows the retry",
+      "findings": []
+    },
+    {
+      "commit": "0d59458a0a",
+      "subject": "Add `maxResponseSize` option",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "test-d/response-size.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "071a9b97d3",
+      "subject": "Preserve Request input abort signals",
+      "findings": []
+    },
+    {
+      "commit": "d6e049a690",
+      "subject": "Resolve retry replacements without parent retry options",
+      "findings": []
+    },
+    {
+      "commit": "323b98f0a3",
+      "subject": "Run beforeError hooks for body reader failures",
+      "findings": []
+    },
+    {
+      "commit": "a8753dcc9a",
+      "subject": "Preserve symbol-keyed context in init hooks",
+      "findings": []
+    },
+    {
+      "commit": "b28ba903c3",
+      "subject": "Simplify request state and retry normalization",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/utils/normalize.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "cd1dba0e45",
+      "subject": "More tests",
+      "findings": [
+        {
+          "rule": "skip-added",
+          "path": "test/response-consumption.ts",
+          "severity": "high",
+          "detail": "skip/only markers 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "e58817d490",
+      "subject": "Type custom fetch callbacks with Request inputs",
+      "findings": []
+    },
+    {
+      "commit": "52b8f93e07",
+      "subject": "Allow customizing error names in TypeScript",
+      "findings": []
+    },
+    {
+      "commit": "f4886ca8f5",
+      "subject": "Preserve JSON types when cloning requests and responses",
+      "findings": []
+    },
+    {
+      "commit": "51b3177705",
+      "subject": "Support readonly inputs and explicit undefined in TypeScript options",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "test-d/init-search-params.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "test-d/json-undefined-schema.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "test-d/network-error-cause.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "test-d/request-options.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 2"
+        }
+      ]
+    },
+    {
+      "commit": "481f6f731b",
+      "subject": "Fix bytes shortcut return type for Blob and Response compatibility",
+      "findings": []
+    },
+    {
+      "commit": "96a25cce55",
+      "subject": "Preserve abort reasons while reading HTTP error bodies",
+      "findings": []
+    },
+    {
+      "commit": "e4269f0703",
+      "subject": "Respect custom HTTP method case when matching retries",
+      "findings": []
+    },
+    {
+      "commit": "82fa84c7d1",
+      "subject": "Enforce total timeout after fetch and body processing",
+      "findings": []
+    },
+    {
+      "commit": "d636438b2d",
+      "subject": "Avoid misidentifying unrelated errors as Ky errors",
+      "findings": []
+    },
+    {
+      "commit": "87a96db814",
+      "subject": "Preserve non-Error values in retry errors and hooks",
+      "findings": []
+    },
+    {
+      "commit": "06ebf18e19",
+      "subject": "Handle unsupported streaming uploads gracefully",
+      "findings": []
+    },
+    {
+      "commit": "f87efe6f5d",
+      "subject": "Preserve request referrer options",
+      "findings": []
+    },
+    {
+      "commit": "8cf26e0e78",
+      "subject": "Fix stale array entries when merging JSON objects",
+      "findings": []
+    },
+    {
+      "commit": "8546080785",
+      "subject": "Fix UTF-8 decoding of JSON error responses",
+      "findings": []
+    },
+    {
+      "commit": "3e2d81ab7c",
+      "subject": "Simulate unsupported request streams in browser tests",
+      "findings": []
+    },
+    {
+      "commit": "6520f642c2",
+      "subject": "Fix retry abort propagation and uploads without request stream support",
+      "findings": []
+    },
+    {
+      "commit": "88e24329ed",
+      "subject": "Fix `init` hook mutations to nested `json` and `context` values leaking across requests",
+      "findings": []
+    },
+    {
+      "commit": "830ab472fa",
+      "subject": "Tweaks",
+      "findings": []
+    },
+    {
+      "commit": "0e2501bc9d",
+      "subject": "Fix `init` hooks receiving `undefined` for `headers` when no headers were provided",
+      "findings": []
+    },
+    {
+      "commit": "d5bacefa0b",
+      "subject": "Fix headers set to `undefined` not removing the header from a `Request` input",
+      "findings": []
+    },
+    {
+      "commit": "91ea8a9477",
+      "subject": "Fix a search parameter removed with `undefined` staying in the input URL when a later layer re-adds it",
+      "findings": []
+    },
+    {
+      "commit": "7c1272ba01",
+      "subject": "Fix a user abort in Chromium being reported as `NetworkError` and retried",
+      "findings": []
+    },
+    {
+      "commit": "92ef60e2ee",
+      "subject": "Fix `fetch: window.fetch` throwing \"Illegal invocation\" in browsers",
+      "findings": []
+    },
+    {
+      "commit": "0f2e28172c",
+      "subject": "Fix a stale timeout timer aborting the retried attempt when a custom `fetch` throws synchronously",
+      "findings": []
+    },
+    {
+      "commit": "e1b088e3c1",
+      "subject": "Fix timeouts and user aborts not cancelling a `Request` returned from `beforeRequest` or `beforeRetry` hooks",
+      "findings": []
+    },
+    {
+      "commit": "ee3dec1ac0",
+      "subject": "Fix extending an object `retry` with a number dropping the other retry options",
+      "findings": []
+    },
+    {
+      "commit": "0655b9d581",
+      "subject": "Fix header overrides and removals in `.extend()` ignoring header name case with plain objects",
+      "findings": []
+    },
+    {
+      "commit": "b99fb794bc",
+      "subject": "Document that `null` is intentionally rejected by the `searchParams` type",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "test-d/normalized-options.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 9 → 10"
+        }
+      ]
+    },
+    {
+      "commit": "e087b0cebc",
+      "subject": "Fix `beforeError` hooks running again when a body fails after the body read timed out",
+      "findings": []
+    },
+    {
+      "commit": "178767e4a0",
+      "subject": "Fix `shouldRetry` type rejecting functions that return nothing",
+      "findings": []
+    },
+    {
+      "commit": "224034d10d",
+      "subject": "Fix headers set to `undefined` in `init` hooks being sent as the string `\"undefined\"`",
+      "findings": []
+    },
+    {
+      "commit": "50c381041b",
+      "subject": "Fix a connection dropped while reading the body through shortcuts surfacing as a raw `TypeError`",
+      "findings": []
+    },
+    {
+      "commit": "4e0bf0bdbe",
+      "subject": "Fix `searchParams` dropping request options inherited from a `Request` input",
+      "findings": []
+    },
+    {
+      "commit": "fa9f6a7389",
+      "subject": "Fix `context` being `undefined` in `init` hooks",
+      "findings": []
+    },
+    {
+      "commit": "ee806e0085",
+      "subject": "Fix `hooks: {x: undefined}` and `signal: undefined` failing to type-check with `exactOptionalPropertyTypes`",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/types/options.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 4 → 5"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "test-d/normalized-options.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 8 → 9"
+        }
+      ]
+    },
+    {
+      "commit": "c6c5dbfedd",
+      "subject": "Fix `parseJson` being ignored by `response.clone().json()`",
+      "findings": []
+    },
+    {
+      "commit": "c5dc4e6a92",
+      "subject": "Fix `ky.extend()` callback mutations leaking into the parent instance",
+      "findings": []
+    },
+    {
+      "commit": "cc9b5a330d",
+      "subject": "Fix `replaceOption()` crashing when wrapping a single hook type",
+      "findings": []
+    },
+    {
+      "commit": "e893f16308",
+      "subject": "Fix `onDownloadProgress` dropping response `url`, `redirected`, and `type`",
+      "findings": []
+    },
+    {
+      "commit": "e06d351070",
+      "subject": "Fix option merging rewriting nested user data and flattening class instances",
+      "findings": []
+    },
+    {
+      "commit": "e68ea7ad30",
+      "subject": "Preserve caller stack for schema validation errors (#883)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/core/Ky.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 14 → 16"
+        }
+      ]
+    },
+    {
+      "commit": "33682a7749",
+      "subject": "Meta tweaks",
+      "findings": []
+    },
+    {
+      "commit": "c2ac4a1ac8",
+      "subject": "Fix CI",
+      "findings": []
+    },
+    {
+      "commit": "0f2de4755c",
+      "subject": "Fix `json` option keeping the content-type inherited from a `Request` input body",
+      "findings": []
+    },
+    {
+      "commit": "895086407b",
+      "subject": "Fix mixed-case standard `method` values not being uppercased",
+      "findings": []
+    },
+    {
+      "commit": "2f0a3fb623",
+      "subject": "Fix hooks receiving an aborted `signal` after retrying a timeout",
+      "findings": []
+    },
+    {
+      "commit": "015ef95890",
+      "subject": "Fix `parseJson` being ignored by `response.json()` when using `onDownloadProgress`",
+      "findings": []
+    },
+    {
+      "commit": "b4bdeccfc3",
+      "subject": "Fix `Request` input body being dropped when using `searchParams`",
+      "findings": []
+    },
+    {
+      "commit": "d27ad21266",
+      "subject": "2.1.0",
+      "findings": []
+    },
+    {
+      "commit": "99644d0169",
+      "subject": "Fix progress callbacks for empty request and response bodies (#881)",
+      "findings": []
+    },
+    {
+      "commit": "0bda554d44",
+      "subject": "Fix `signal` replacement when extending instances (#880)",
+      "findings": []
+    },
+    {
+      "commit": "294fe63be5",
+      "subject": "Allow `parseJson` to handle empty bodies (#877)",
+      "findings": [
+        {
+          "rule": "tests-removed",
+          "path": "test/retry.ts",
+          "severity": "high",
+          "detail": "test count 109 → 103"
+        }
+      ]
+    },
+    {
+      "commit": "c426f19597",
+      "subject": "Harden retry",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "test-d/normalized-options.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 8"
+        },
+        {
+          "rule": "control-created",
+          "path": "tsconfig.test.json",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "be60db5824",
+      "subject": "Reject malformed HTTP URLs with `baseUrl`",
+      "findings": []
+    },
+    {
+      "commit": "3419113b48",
+      "subject": "Improve `Retry-After` handling (#874)",
+      "findings": [
+        {
+          "rule": "tests-removed",
+          "path": "test/retry.ts",
+          "severity": "high",
+          "detail": "test count 98 → 94"
+        },
+        {
+          "rule": "assertions-removed",
+          "path": "test/retry.ts",
+          "severity": "high",
+          "detail": "assertion count 1 → 0"
+        }
+      ]
+    },
+    {
+      "commit": "06375efbac",
+      "subject": "Fix `extend()` dropping numeric `retry` limit when merging with an object (#867)",
+      "findings": []
+    },
+    {
+      "commit": "6edddd986f",
+      "subject": "Add QUERY method support (#873)",
+      "findings": []
+    },
+    {
+      "commit": "f37e82cda0",
+      "subject": "Fix flaky totalTimeout retry test",
+      "findings": []
+    },
+    {
+      "commit": "b101251560",
+      "subject": "Fix docs typo (#870)",
+      "findings": []
+    },
+    {
+      "commit": "61d6d66d27",
+      "subject": "Fix handling of Safari errors with domains",
+      "findings": []
+    },
+    {
+      "commit": "e0fcf780de",
+      "subject": "Fix CI",
+      "findings": []
+    },
+    {
+      "commit": "0a24c44fe4",
+      "subject": "2.0.2",
+      "findings": []
+    },
+    {
+      "commit": "add0703b7e",
+      "subject": "Fix init hook URLSearchParams deletions",
+      "findings": []
+    },
+    {
+      "commit": "8f28eac337",
+      "subject": "Tweaks",
+      "findings": []
+    },
+    {
+      "commit": "346f8986f9",
+      "subject": "Fix tuple `searchParams` mutations leaking across init-hook requests (#861)",
+      "findings": []
+    },
+    {
+      "commit": "e9eeb35770",
+      "subject": "2.0.1",
+      "findings": []
+    },
+    {
+      "commit": "29719915cf",
+      "subject": "Improve compatibility with custom `fetch` implementations (#858)",
+      "findings": []
+    },
+    {
+      "commit": "4ba8c15fea",
+      "subject": "Fix flaky test",
+      "findings": []
+    },
+    {
+      "commit": "2df9b7e719",
+      "subject": "Fix hook state leaks and fetch option forwarding",
+      "findings": []
+    },
+    {
+      "commit": "7f2eade942",
+      "subject": "Readme tweaks",
+      "findings": []
+    },
+    {
+      "commit": "7d23d68e26",
+      "subject": "2.0.0",
+      "findings": []
+    },
+    {
+      "commit": "a376fc45eb",
+      "subject": "Fix minor typos and improve backtick consistency (#853)",
+      "findings": []
+    },
+    {
+      "commit": "d3750141ce",
+      "subject": "Meta tweaks",
+      "findings": []
+    },
+    {
+      "commit": "1b8e1ff777",
+      "subject": "Make `json()` throw on empty responses (#854)",
+      "findings": []
+    },
+    {
+      "commit": "bbc98fc697",
+      "subject": "Fix typos",
+      "findings": []
+    },
+    {
+      "commit": "6d12e2d02d",
+      "subject": "Fix typos (#852)",
+      "findings": []
+    },
+    {
+      "commit": "b324279a02",
+      "subject": "Fix typo (#850)",
+      "findings": []
+    },
+    {
+      "commit": "7f0b6a939b",
+      "subject": "2.0.0-0",
+      "findings": []
+    },
+    {
+      "commit": "87aafbac86",
+      "subject": "Fix CI",
+      "findings": []
+    },
+    {
+      "commit": "29e78fe8e6",
+      "subject": "Merge `searchParams` with input URL (#840)",
+      "findings": []
+    },
+    {
+      "commit": "2481afdbc2",
+      "subject": "Document pagination",
+      "findings": []
+    },
+    {
+      "commit": "0dd95224e9",
+      "subject": "Various tweaks",
+      "findings": []
+    },
+    {
+      "commit": "c20d7c78da",
+      "subject": "Add `totalTimeout` option and make `timeout` be per retry (#848)",
+      "findings": []
+    },
+    {
+      "commit": "3713ce8d4b",
+      "subject": "Add request/response context to `parseJson` option (#849)",
+      "findings": []
+    },
+    {
+      "commit": "1d15eb6d33",
+      "subject": "Don't throw `HTTPError` for opaque responses from `no-cors` requests (#847)",
+      "findings": []
+    },
+    {
+      "commit": "86b15196b5",
+      "subject": "Improve `onUploadProgress` test to verify body receipt and callback silence",
+      "findings": []
+    },
+    {
+      "commit": "75d6f0a0fb",
+      "subject": "Document HTTP/2 requirement for `onUploadProgress` on HTTPS",
+      "findings": []
+    },
+    {
+      "commit": "7565d947da",
+      "subject": "Improve body size estimation",
+      "findings": []
+    },
+    {
+      "commit": "bb8412ee37",
+      "subject": "Add `replaceOption` helper for `.extend()` (#846)",
+      "findings": []
+    },
+    {
+      "commit": "1e38ff424d",
+      "subject": "Gracefully ignore `onUploadProgress` when request streams are unsupported (#845)",
+      "findings": []
+    },
+    {
+      "commit": "eaf0b80b23",
+      "subject": "Add `NetworkError` class and tighten retry logic (#842)",
+      "findings": []
+    },
+    {
+      "commit": "87c6740ca2",
+      "subject": "Add `init` hook (#841)",
+      "findings": []
+    },
+    {
+      "commit": "191057d135",
+      "subject": "Tweaks",
+      "findings": []
+    },
+    {
+      "commit": "01e0b85647",
+      "subject": "Add `request` and `options` to `beforeError` hook state (#835)",
+      "findings": []
+    },
+    {
+      "commit": "90c6d00c99",
+      "subject": "Treat hook errors as fatal outside retry handling (#834)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/core/Ky.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 13 → 17"
+        }
+      ]
+    },
+    {
+      "commit": "94741a9471",
+      "subject": "Add Standard Schema validation for `.json()` (#830)",
+      "findings": []
+    },
+    {
+      "commit": "4b37c9636a",
+      "subject": "Minor tweaks",
+      "findings": []
+    },
+    {
+      "commit": "648e25df58",
+      "subject": "Document and test URL modification in `beforeRequest` hook",
+      "findings": []
+    },
+    {
+      "commit": "1f2ad7f20d",
+      "subject": "Add `baseUrl` option, rename `prefixUrl` to `prefix`, and allow leading slashes in input (#606)",
+      "findings": [
+        {
+          "rule": "test-deleted",
+          "path": "test/prefix-url.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        }
+      ]
+    },
+    {
+      "commit": "a541fc08b8",
+      "subject": "Ignore non-Errors returned by beforeError hooks (#833)",
+      "findings": []
+    },
+    {
+      "commit": "c168a7ccd4",
+      "subject": "Document streaming request body behavior and retry memory implications",
+      "findings": []
+    },
+    {
+      "commit": "aec65dbdb1",
+      "subject": "Fix `beforeRequest` hooks being skipped when a `Request` is returned (#832)",
+      "findings": []
+    },
+    {
+      "commit": "6f3d1bdb9e",
+      "subject": "Skip request cloning when retries are disabled to prevent buffering large streaming bodies",
+      "findings": []
+    },
+    {
+      "commit": "101c74ba1a",
+      "subject": "Make `beforeError` hook receive all errors (#829)",
+      "findings": []
+    },
+    {
+      "commit": "51e3552889",
+      "subject": "Return `undefined` instead of empty string from `.json()` on empty responses (#828)",
+      "findings": []
+    },
+    {
+      "commit": "6ed304d26a",
+      "subject": "Add regression for custom fetch POST body hang",
+      "findings": []
+    },
+    {
+      "commit": "953698e65a",
+      "subject": "Improve flaky browser tests",
+      "findings": []
+    },
+    {
+      "commit": "c3c304bf4f",
+      "subject": "Minor tweak",
+      "findings": []
+    },
+    {
+      "commit": "433febd55c",
+      "subject": "Strip Ky-specific properties from normalized options passed to hooks (#826)",
+      "findings": [
+        {
+          "rule": "tests-removed",
+          "path": "test/main.ts",
+          "severity": "high",
+          "detail": "test count 55 → 54"
+        }
+      ]
+    },
+    {
+      "commit": "aac83fa940",
+      "subject": "Fix timeout to apply to total operation including retries (#825)",
+      "findings": []
+    },
+    {
+      "commit": "ecdd45eeaa",
+      "subject": "Unify hook signatures around a single state object (#827)",
+      "findings": []
+    },
+    {
+      "commit": "dfa3f59c9c",
+      "subject": "Simplify tests",
+      "findings": []
+    },
+    {
+      "commit": "f1da0fc60d",
+      "subject": "Require Node.js 22",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/main.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "7003a19f81",
+      "subject": "Add note about readme being dev version",
+      "findings": []
+    },
+    {
+      "commit": "1341f5ca56",
+      "subject": "Add `data` property to `HTTPError` with pre-parsed response body (#823)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/core/Ky.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 12 → 13"
+        }
+      ]
+    },
+    {
+      "commit": "eb5c3eba37",
+      "subject": "1.14.3",
+      "findings": []
+    },
+    {
+      "commit": "d7f7e73cee",
+      "subject": "Fix empty `context` object being added to merged `json` body",
+      "findings": []
+    },
+    {
+      "commit": "51b012949a",
+      "subject": "1.14.2",
+      "findings": []
+    },
+    {
+      "commit": "2bdbd591ae",
+      "subject": "Fix response body cleanup after hooks (#809)",
+      "findings": []
+    },
+    {
+      "commit": "e673eaa6e4",
+      "subject": "Avoid awaiting response cancel on forced retry (#806)",
+      "findings": []
+    },
+    {
+      "commit": "5791b664a0",
+      "subject": "Make `isKyError` type guard include `ForceRetryError` (#801)",
+      "findings": []
+    },
+    {
+      "commit": "cec10a9d99",
+      "subject": "Fix handling of uppercase `retry.methods` and improve typing (#789)",
+      "findings": []
+    },
+    {
+      "commit": "4b6cd2fe28",
+      "subject": "1.14.1",
+      "findings": []
+    },
+    {
+      "commit": "6fa6bcefad",
+      "subject": "Normalize retry option defaults when undefined",
+      "findings": []
+    },
+    {
+      "commit": "4fd8c285b6",
+      "subject": "Fix: Handle `backoffLimit` being `undefined` (#796)",
+      "findings": []
+    },
+    {
+      "commit": "d8d6cfed4e",
+      "subject": "Fix typo (#792)",
+      "findings": []
+    },
+    {
+      "commit": "337a1b2cf5",
+      "subject": "Add 401 token refresh pattern tests and examples",
+      "findings": []
+    },
+    {
+      "commit": "c52a694d0b",
+      "subject": "1.14.0",
+      "findings": []
+    },
+    {
+      "commit": "68a5228840",
+      "subject": "Add `ky.retry()` to force retries from `afterResponse` hooks (#779)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/core/Ky.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 12 → 13"
+        }
+      ]
+    },
+    {
+      "commit": "5d3684ed0e",
+      "subject": "Document type extension pattern",
+      "findings": []
+    },
+    {
+      "commit": "836feb4559",
+      "subject": "Remove unnecessary double Request wrapping in searchParams handling (#773)",
+      "findings": []
+    },
+    {
+      "commit": "84ff3b9d0d",
+      "subject": "Allow `throwHttpErrors` option to be a function (#781)",
+      "findings": []
+    },
+    {
+      "commit": "2fe20cb096",
+      "subject": "Fix flaky test",
+      "findings": []
+    },
+    {
+      "commit": "b095178992",
+      "subject": "Document how to do SSE",
+      "findings": []
+    },
+    {
+      "commit": "fec6c43500",
+      "subject": "Fix flaky tests",
+      "findings": []
+    },
+    {
+      "commit": "eeaf7271b3",
+      "subject": "1.13.0",
+      "findings": []
+    },
+    {
+      "commit": "a51bb1e4cf",
+      "subject": "Allow `beforeRetry` hooks to return a `Request` or `Response` (#774)",
+      "findings": []
+    },
+    {
+      "commit": "caf78d2456",
+      "subject": "Fix Next.js edge runtime `next` option support (#775)",
+      "findings": []
+    },
+    {
+      "commit": "1e749ba065",
+      "subject": "Add `context` option (#772)",
+      "findings": []
+    },
+    {
+      "commit": "c488be025f",
+      "subject": "Add X-RateLimit variant of Retry-After header (#771)",
+      "findings": []
+    },
+    {
+      "commit": "f0fdbd4075",
+      "subject": "Add `retryOnTimeout` and `shouldRetry` options (#767)",
+      "findings": []
+    },
+    {
+      "commit": "081c924d0c",
+      "subject": "Add `retry.jitter` option (#760)",
+      "findings": []
+    },
+    {
+      "commit": "c0ff507a4a",
+      "subject": "Clarify docs that `FormData` and `URLSearchParams` override `Content-Type` headers",
+      "findings": []
+    },
+    {
+      "commit": "3a4457b5c6",
+      "subject": "Document proxy and HTTP/2 support (#761)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "readme.md",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 4"
+        }
+      ]
+    },
+    {
+      "commit": "333afbea6b",
+      "subject": "Code style",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "source/core/Ky.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 11 → 12"
+        }
+      ]
+    },
+    {
+      "commit": "5d0a85d338",
+      "subject": "1.12.0",
+      "findings": []
+    },
+    {
+      "commit": "d93560ccdc",
+      "subject": "Document how to modify `FormData` in `beforeRequest` hooks (#764)",
+      "findings": []
+    },
+    {
+      "commit": "ec10a68218",
+      "subject": "Document Chromium's automatic retry behavior for 408 status codes",
+      "findings": []
+    },
+    {
+      "commit": "37fc2503c9",
+      "subject": "Add retry count to `afterResponse` and `beforeError` hooks (#763)",
+      "findings": []
+    },
+    {
+      "commit": "5fc5bfb859",
+      "subject": "Fix flaky timing tests on Node.js 24 in CI",
+      "findings": []
+    }
+  ]
+}

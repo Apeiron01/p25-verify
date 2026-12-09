@@ -1,0 +1,1221 @@
+{
+  "summary": {
+    "repo": "https://github.com/unjs/defu.git",
+    "commits": 173,
+    "askedAny": 27,
+    "with assertion-changed": 7,
+    "only assertion-changed": 6
+  },
+  "rows": [
+    {
+      "commit": "82632b66f5",
+      "subject": "chore(deps): update all non-major dependencies (#161)",
+      "findings": []
+    },
+    {
+      "commit": "80c0146afb",
+      "subject": "chore(release): v6.1.7",
+      "findings": []
+    },
+    {
+      "commit": "40d7ef42d3",
+      "subject": "fix(defu.d.cts): export Defu types (#157)",
+      "findings": []
+    },
+    {
+      "commit": "3d3a7c89ca",
+      "subject": "build: correct the `types` export entry (#160)",
+      "findings": []
+    },
+    {
+      "commit": "001c290601",
+      "subject": "chore(release): v6.1.6",
+      "findings": []
+    },
+    {
+      "commit": "407b51645c",
+      "subject": "build: fix mixed types",
+      "findings": []
+    },
+    {
+      "commit": "23e59e684c",
+      "subject": "chore(release): v6.1.5",
+      "findings": []
+    },
+    {
+      "commit": "11ba02213d",
+      "subject": "fix: ignore inherited enumerable properties",
+      "findings": []
+    },
+    {
+      "commit": "3942bfbbca",
+      "subject": "fix: prevent prototype pollution via `__proto__` in defaults (#156)",
+      "findings": []
+    },
+    {
+      "commit": "d3ef16dabe",
+      "subject": "chore(deps): update actions/checkout action to v6 (#151)",
+      "findings": []
+    },
+    {
+      "commit": "869a053eff",
+      "subject": "chore(deps): update actions/setup-node action to v6 (#149)",
+      "findings": []
+    },
+    {
+      "commit": "a97310c6a5",
+      "subject": "chore(deps): update codecov/codecov-action action to v6 (#154)",
+      "findings": []
+    },
+    {
+      "commit": "89df6bb1df",
+      "subject": "chore: fix typecheck",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "9237d9c920",
+      "subject": "ci: bump node",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "23cc432b40",
+      "subject": "chore: update repo",
+      "findings": [
+        {
+          "rule": "control-deleted",
+          "path": ".eslintrc",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint:fix changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test:types changed"
+        }
+      ]
+    },
+    {
+      "commit": "70cffe5bd3",
+      "subject": "chore: add tea.yaml",
+      "findings": []
+    },
+    {
+      "commit": "b65f603682",
+      "subject": "test: add more tests for plain objects",
+      "findings": []
+    },
+    {
+      "commit": "955204b754",
+      "subject": "chore(release): v6.1.4",
+      "findings": []
+    },
+    {
+      "commit": "1b9fcab2c1",
+      "subject": "fix: merge objects with `Module` type (#121)",
+      "findings": []
+    },
+    {
+      "commit": "7c7a9a48ed",
+      "subject": "chore: enable `skipLipCheck` for type tests",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "e458b63653",
+      "subject": "refactor: make `isPlainObject` logic more readable",
+      "findings": []
+    },
+    {
+      "commit": "e5a48d39c4",
+      "subject": "chore: update deps and lint",
+      "findings": []
+    },
+    {
+      "commit": "b24a213b2c",
+      "subject": "test: improve tests for isPlainObject",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "e922a16af0",
+      "subject": "refactor: move `isPlainObject` to `_utils` to allow testing",
+      "findings": []
+    },
+    {
+      "commit": "8634955d2b",
+      "subject": "docs: fix typo (#116)",
+      "findings": []
+    },
+    {
+      "commit": "b9b9052069",
+      "subject": "chore(deps): update devdependency eslint to ^8.53.0",
+      "findings": []
+    },
+    {
+      "commit": "fdf100e5a5",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "3834ca1336",
+      "subject": "chore(release): v6.1.3",
+      "findings": []
+    },
+    {
+      "commit": "3c8c880eee",
+      "subject": "build: backward compatible cjs entry (resolves #110)",
+      "findings": []
+    },
+    {
+      "commit": "4111333b7f",
+      "subject": "fix: only merge plain objects (#111)",
+      "findings": [
+        {
+          "rule": "skip-added",
+          "path": "test/defu.test.ts",
+          "severity": "high",
+          "detail": "skip/only markers 0 → 2"
+        }
+      ]
+    },
+    {
+      "commit": "59d0f6a367",
+      "subject": "chore: fix tests",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "82d68c76b4",
+      "subject": "chore: enable ts strict mode",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "32650f1039",
+      "subject": "style: format with prettier v3",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "63d0e8e629",
+      "subject": "chore: update dependencies",
+      "findings": []
+    },
+    {
+      "commit": "03d169f3c0",
+      "subject": "chore(deps): update all non-major dependencies (#94)",
+      "findings": []
+    },
+    {
+      "commit": "5b993eb18e",
+      "subject": "chore(deps): update actions/setup-node action to v4 (#108)",
+      "findings": []
+    },
+    {
+      "commit": "a0e0f151b4",
+      "subject": "chore(deps): update actions/checkout action to v4 (#105)",
+      "findings": []
+    },
+    {
+      "commit": "bbc3c7086b",
+      "subject": "chore(deps): update pnpm to v8 (#86)",
+      "findings": []
+    },
+    {
+      "commit": "d089293c80",
+      "subject": "docs: fix typo (#107)",
+      "findings": []
+    },
+    {
+      "commit": "e0e26448ae",
+      "subject": "docs: fix the result of the array merging (#99)",
+      "findings": []
+    },
+    {
+      "commit": "3280c639a6",
+      "subject": "docs: fix typo (#96)",
+      "findings": []
+    },
+    {
+      "commit": "e305774ec1",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "de28fb25da",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "bfeb724db8",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "d1a69e06c4",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "666e011f19",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "1e0b23ac01",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "11105974bc",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "3339bfb694",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "581dd92fc9",
+      "subject": "docs: update badges",
+      "findings": []
+    },
+    {
+      "commit": "3865504708",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "6812094d02",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "6ec511a2c2",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "2f8ad37753",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "e4059c0db5",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "c7e8cb44e1",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "ad3528d8ff",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "4262fe88a1",
+      "subject": "chore(release): v6.1.2",
+      "findings": []
+    },
+    {
+      "commit": "5e24124c7c",
+      "subject": "chore: use changelogen to release",
+      "findings": []
+    },
+    {
+      "commit": "26477edcf1",
+      "subject": "style: format with prettier",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".eslintrc",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint changed"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "src/types.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 1 → 3"
+        },
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "6b7a3f7160",
+      "subject": "chore(deps): update all non-major dependencies (#72)",
+      "findings": []
+    },
+    {
+      "commit": "04d0f57e41",
+      "subject": "fix: add node16 compatible type declaration (#73)",
+      "findings": []
+    },
+    {
+      "commit": "796275a8e0",
+      "subject": "chore(deps): update devdependency @types/node to ^18.11.14",
+      "findings": []
+    },
+    {
+      "commit": "38ed96f79b",
+      "subject": "chore(deps): update pnpm to v7.18.2",
+      "findings": []
+    },
+    {
+      "commit": "e50425f2cc",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "56127bc943",
+      "subject": "chore(deps): update devdependency @types/node to ^18.11.12",
+      "findings": []
+    },
+    {
+      "commit": "4929fdf862",
+      "subject": "chore(deps): update all non-major dependencies to ^0.25.6",
+      "findings": []
+    },
+    {
+      "commit": "1ad80b97c7",
+      "subject": "chore(deps): update devdependency typescript to ^4.9.4",
+      "findings": []
+    },
+    {
+      "commit": "d70058c0ee",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "3c8a363e85",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "1a840ac541",
+      "subject": "chore(deps): update pnpm to v7.18.0",
+      "findings": []
+    },
+    {
+      "commit": "9edce5f685",
+      "subject": "chore(deps): update devdependency eslint to ^8.29.0",
+      "findings": []
+    },
+    {
+      "commit": "2613671b9e",
+      "subject": "chore(deps): update devdependency @types/node to ^18.11.10",
+      "findings": []
+    },
+    {
+      "commit": "8d17ef6676",
+      "subject": "chore(deps): update pnpm to v7.17.1",
+      "findings": []
+    },
+    {
+      "commit": "9086e2746b",
+      "subject": "chore(deps): update all non-major dependencies to ^0.25.3",
+      "findings": []
+    },
+    {
+      "commit": "a2cbf039ab",
+      "subject": "chore(deps): update pnpm to v7.17.0",
+      "findings": []
+    },
+    {
+      "commit": "a4e640ca78",
+      "subject": "chore(deps): update devdependency unbuild to v1 (#57)",
+      "findings": []
+    },
+    {
+      "commit": "c4162fcfff",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "70eb7e3bfc",
+      "subject": "chore: fix renovate config (#56)",
+      "findings": []
+    },
+    {
+      "commit": "1c02e31921",
+      "subject": "chore(release): 6.1.1",
+      "findings": []
+    },
+    {
+      "commit": "8b44f9321a",
+      "subject": "refactor: update repository",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".eslintrc",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "src/defu.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "78c5af3cc2",
+      "subject": "chore(deps): update all non-major dependencies (#46)",
+      "findings": []
+    },
+    {
+      "commit": "154ad1a7c0",
+      "subject": "chore(release): 6.1.0",
+      "findings": []
+    },
+    {
+      "commit": "3d3ea3e4e9",
+      "subject": "fix(types): constrain inferred types of `Defu`",
+      "findings": []
+    },
+    {
+      "commit": "551ae4c87c",
+      "subject": "feat: export `Defu` type helper (#45)",
+      "findings": []
+    },
+    {
+      "commit": "e3494863ef",
+      "subject": "chore(release): 6.0.1",
+      "findings": []
+    },
+    {
+      "commit": "56fcce5764",
+      "subject": "chore: update deps",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        }
+      ]
+    },
+    {
+      "commit": "bdc4696613",
+      "subject": "chore(deps): update devdependency vitest to ^0.22.0 (#43)",
+      "findings": []
+    },
+    {
+      "commit": "c7226f9717",
+      "subject": "fix: merge object strings of many types  (#44)",
+      "findings": []
+    },
+    {
+      "commit": "8ac7409d4c",
+      "subject": "chore(deps): update all non-major dependencies (#38)",
+      "findings": []
+    },
+    {
+      "commit": "5e6c144e0e",
+      "subject": "chore(deps): update actions/setup-node action to v3 (#36)",
+      "findings": []
+    },
+    {
+      "commit": "5676adca19",
+      "subject": "chore(deps): update codecov/codecov-action action to v3 (#37)",
+      "findings": []
+    },
+    {
+      "commit": "d4c73909f4",
+      "subject": "chore(deps): update pnpm to v7 (#39)",
+      "findings": []
+    },
+    {
+      "commit": "1f3a701bc3",
+      "subject": "fix: add typing to allow for non-objects input args (#42)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "c912d88518",
+      "subject": "chore(deps): update all non-major dependencies (#33)",
+      "findings": []
+    },
+    {
+      "commit": "ebd88e191b",
+      "subject": "chore(deps): update actions/checkout action to v3 (#34)",
+      "findings": []
+    },
+    {
+      "commit": "e50528bc4f",
+      "subject": "chore(release): 6.0.0",
+      "findings": []
+    },
+    {
+      "commit": "da1301b240",
+      "subject": "chore: update cjs usage",
+      "findings": []
+    },
+    {
+      "commit": "a25fb01fc2",
+      "subject": "chore: update badges",
+      "findings": []
+    },
+    {
+      "commit": "4a8fc52c22",
+      "subject": "feat!: use named exports",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "2 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "f6df314c26",
+      "subject": "feat!: concat array defaults to the last",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "2 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "2a1c94d8d3",
+      "subject": "chore: update repo",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-deleted",
+          "path": "jest.config.js",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.prepack changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        },
+        {
+          "rule": "control-deleted",
+          "path": "test/.eslintrc.yml",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/.eslintrc.yml",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "control-deleted",
+          "path": "test/tsconfig.json",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/tsconfig.json",
+          "severity": "high",
+          "detail": "test file deleted"
+        }
+      ]
+    },
+    {
+      "commit": "44c8c02106",
+      "subject": "chore: update lockfile",
+      "findings": []
+    },
+    {
+      "commit": "7b1f284b76",
+      "subject": "fix: workaround for #32",
+      "findings": []
+    },
+    {
+      "commit": "5c433ebee9",
+      "subject": "chore: update deps",
+      "findings": []
+    },
+    {
+      "commit": "54b310872f",
+      "subject": "chore(release): 5.0.1",
+      "findings": []
+    },
+    {
+      "commit": "a1c57bb01d",
+      "subject": "chore: upgrade dependencies",
+      "findings": []
+    },
+    {
+      "commit": "c21b132993",
+      "subject": "chore(release): 5.0.0",
+      "findings": []
+    },
+    {
+      "commit": "076f10a77f",
+      "subject": "feat!: skip nullish values from source (#29)",
+      "findings": []
+    },
+    {
+      "commit": "cc0a643dc1",
+      "subject": "chore(release): 4.0.1",
+      "findings": []
+    },
+    {
+      "commit": "f9296a5f66",
+      "subject": "chore(pkg): fix typo",
+      "findings": []
+    },
+    {
+      "commit": "8c4ede665e",
+      "subject": "chore(release): 4.0.0",
+      "findings": []
+    },
+    {
+      "commit": "c847b702e8",
+      "subject": " chore: fix lint issues",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "src/types.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "602e5fa920",
+      "subject": "chore: update repo",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "42df406b69",
+      "subject": "feat!: module exports",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.prepublish changed"
+        }
+      ]
+    },
+    {
+      "commit": "1bb7c7899a",
+      "subject": "docs: update banner",
+      "findings": []
+    },
+    {
+      "commit": "fdc0e47c63",
+      "subject": "docs: add banner",
+      "findings": []
+    },
+    {
+      "commit": "c6a0999143",
+      "subject": "chore(release): 3.2.2",
+      "findings": []
+    },
+    {
+      "commit": "07786c270f",
+      "subject": "fix: switch back to bili for es5 support till fixing in siroc",
+      "findings": []
+    },
+    {
+      "commit": "022295abe2",
+      "subject": "chore(release): 3.2.1",
+      "findings": []
+    },
+    {
+      "commit": "f322607515",
+      "subject": "fix(types): correct type inference where merged types are same (#26)",
+      "findings": []
+    },
+    {
+      "commit": "694c26e064",
+      "subject": "chore(release): 3.2.0",
+      "findings": []
+    },
+    {
+      "commit": "6bd7ef59ce",
+      "subject": "feat: pass namespace to custom merger (#25)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "934d736da3",
+      "subject": "feat: add type inference for defu result (#24)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "6 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "40a00cc95a",
+      "subject": "chore: use `siroc` to build project (#23)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "fc36e063f9",
+      "subject": "chore: fix readme typos (#22)",
+      "findings": []
+    },
+    {
+      "commit": "64003bd551",
+      "subject": "chore(release): 3.1.0",
+      "findings": []
+    },
+    {
+      "commit": "9de256906b",
+      "subject": "chore: use dm badge",
+      "findings": []
+    },
+    {
+      "commit": "df05ed0408",
+      "subject": "feat: add defu.arrayFn (#21)",
+      "findings": [
+        {
+          "rule": "assertions-removed",
+          "path": "test/defu.test.ts",
+          "severity": "medium",
+          "detail": "assertion count 15 → 13"
+        }
+      ]
+    },
+    {
+      "commit": "e949864d9f",
+      "subject": "docs: improve testing and readme",
+      "findings": []
+    },
+    {
+      "commit": "80a9715b28",
+      "subject": "chore(readme): small typo fixes (#20)",
+      "findings": []
+    },
+    {
+      "commit": "5d89e5685d",
+      "subject": "chore(release): 3.0.1",
+      "findings": []
+    },
+    {
+      "commit": "ec09394d77",
+      "subject": "fix: recursively pass merger",
+      "findings": []
+    },
+    {
+      "commit": "91ed5ffdc8",
+      "subject": "chore: refine changelog",
+      "findings": []
+    },
+    {
+      "commit": "e34d3bf3ac",
+      "subject": "chore(release): 3.0.0",
+      "findings": []
+    },
+    {
+      "commit": "4932232788",
+      "subject": "feat: custom and function merger (#19)",
+      "findings": []
+    },
+    {
+      "commit": "4f3ac4a839",
+      "subject": "refactor: simplify types",
+      "findings": []
+    },
+    {
+      "commit": "902020edf2",
+      "subject": "perf: remove unnecessary isArray check",
+      "findings": []
+    },
+    {
+      "commit": "7b8f853fe3",
+      "subject": "test: improve null test",
+      "findings": []
+    },
+    {
+      "commit": "2609115e75",
+      "subject": "test: add test for ignoring non-objects",
+      "findings": []
+    },
+    {
+      "commit": "c4e8c5d071",
+      "subject": "chore: update dependencies",
+      "findings": []
+    },
+    {
+      "commit": "22c631e354",
+      "subject": "feat!: merge arrays (#18)",
+      "findings": []
+    },
+    {
+      "commit": "b07e4bed6b",
+      "subject": "chore(release): 2.0.4",
+      "findings": []
+    },
+    {
+      "commit": "33d4bf0331",
+      "subject": "fix: correct path to types",
+      "findings": []
+    },
+    {
+      "commit": "8a9ec1b01b",
+      "subject": "chore(release): 2.0.3",
+      "findings": []
+    },
+    {
+      "commit": "a3520ed367",
+      "subject": "chore: simplify project and build",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".eslintrc",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "6aa47d4a06",
+      "subject": "fix: specify type declaration file more precisely (#15)",
+      "findings": []
+    },
+    {
+      "commit": "2eff1494af",
+      "subject": "chore: make usage consistent with js syntax",
+      "findings": []
+    },
+    {
+      "commit": "b1a375804b",
+      "subject": "chore(release): 2.0.2",
+      "findings": []
+    },
+    {
+      "commit": "1df36ca62f",
+      "subject": "chore: directly pass _defu to reduce",
+      "findings": []
+    },
+    {
+      "commit": "53fca52795",
+      "subject": "chore: improve changelog",
+      "findings": []
+    },
+    {
+      "commit": "39898abcc9",
+      "subject": "chore(release): 2.0.1",
+      "findings": []
+    },
+    {
+      "commit": "3aefc14dc4",
+      "subject": "docs: add note about null",
+      "findings": []
+    },
+    {
+      "commit": "c6741c7cc8",
+      "subject": "chore(ci): switch to github actions",
+      "findings": [
+        {
+          "rule": "control-deleted",
+          "path": ".circleci/config.yml",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "control-created",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "0fe2b45887",
+      "subject": "chore(release): 2.0.0",
+      "findings": []
+    },
+    {
+      "commit": "89ef702736",
+      "subject": "feat: multi defaults",
+      "findings": []
+    },
+    {
+      "commit": "9c906e6445",
+      "subject": "feat: rewrite to typescript",
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".eslintrc",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        },
+        {
+          "rule": "control-deleted",
+          "path": ".eslintrc.yml",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "control-changed",
+          "path": "jest.config.js",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.prepare changed"
+        },
+        {
+          "rule": "test-deleted",
+          "path": "test/defu.test.js",
+          "severity": "high",
+          "detail": "test file deleted"
+        },
+        {
+          "rule": "control-created",
+          "path": "test/tsconfig.json",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        },
+        {
+          "rule": "control-created",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "10c791e347",
+      "subject": "chore(release): 1.0.0",
+      "findings": []
+    },
+    {
+      "commit": "3eb0d71a3f",
+      "subject": "chore(release): 0.0.4",
+      "findings": []
+    },
+    {
+      "commit": "5a6de7cc73",
+      "subject": "fix: improve es5 compatibility (#2, #9)",
+      "findings": []
+    },
+    {
+      "commit": "db3e28dff2",
+      "subject": "chore(release): 0.0.3",
+      "findings": []
+    },
+    {
+      "commit": "e0086faf40",
+      "subject": "chore(release): 0.0.2",
+      "findings": []
+    },
+    {
+      "commit": "ca4e1e89dc",
+      "subject": "more browser compatibility",
+      "findings": []
+    },
+    {
+      "commit": "bd778609ac",
+      "subject": "chore: fix typo in readme",
+      "findings": []
+    },
+    {
+      "commit": "9b643b3522",
+      "subject": "chore(pkg): Typo in repository",
+      "findings": []
+    },
+    {
+      "commit": "1afa6a8f83",
+      "subject": "chore: add bundlephobia badge",
+      "findings": []
+    },
+    {
+      "commit": "15049b2e34",
+      "subject": "test: improve coverage",
+      "findings": []
+    },
+    {
+      "commit": "a5a618203b",
+      "subject": "fix circle",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".circleci/config.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "a3d839515f",
+      "subject": "chore(release): 0.0.1",
+      "findings": []
+    },
+    {
+      "commit": "5931f65a9e",
+      "subject": "chore: add remarks",
+      "findings": []
+    },
+    {
+      "commit": "f89fa287ed",
+      "subject": "fix: imrpove non-object handlers",
+      "findings": []
+    },
+    {
+      "commit": "8d23109989",
+      "subject": "update readme",
+      "findings": []
+    },
+    {
+      "commit": "397ce0fea0",
+      "subject": "initial commit",
+      "findings": []
+    }
+  ]
+}

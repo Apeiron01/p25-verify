@@ -1,0 +1,1204 @@
+{
+  "summary": {
+    "repo": "https://github.com/unjs/ufo.git",
+    "commits": 200,
+    "askedAny": 19,
+    "with assertion-changed": 5,
+    "only assertion-changed": 4
+  },
+  "rows": [
+    {
+      "commit": "f06c800d0c",
+      "subject": "chore(release): v1.6.4",
+      "findings": []
+    },
+    {
+      "commit": "5cd9e67671",
+      "subject": "fix(withoutBase): collapse leading slashes (#335)",
+      "findings": []
+    },
+    {
+      "commit": "a7b94e69ff",
+      "subject": "chore(deps): update codecov/codecov-action action to v6 (#325)",
+      "findings": []
+    },
+    {
+      "commit": "a5ae11a45c",
+      "subject": "chore(deps): update pnpm to v10.33.2 (#315)",
+      "findings": []
+    },
+    {
+      "commit": "7807010213",
+      "subject": "chore: update deps",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": "tsconfig.json",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "f7299167d9",
+      "subject": "chore(deps): update autofix-ci/action digest to 7a166d7 (#316)",
+      "findings": []
+    },
+    {
+      "commit": "11308c0bb5",
+      "subject": "chore(release): v1.6.3",
+      "findings": []
+    },
+    {
+      "commit": "04b73bd853",
+      "subject": "chore: update deps",
+      "findings": []
+    },
+    {
+      "commit": "eb29945470",
+      "subject": "fix(withBase, withoutBase): prevent false prefix matches (#313)",
+      "findings": []
+    },
+    {
+      "commit": "5fb179d513",
+      "subject": "chore(deps): update all non-major dependencies (#312)",
+      "findings": []
+    },
+    {
+      "commit": "7da3795f20",
+      "subject": "chore(release): v1.6.2",
+      "findings": []
+    },
+    {
+      "commit": "5f95528ac8",
+      "subject": "fix: fix `parsePath` return type (#293)",
+      "findings": []
+    },
+    {
+      "commit": "845758145a",
+      "subject": "build: fix exports condition order to prefer esm with default fallback",
+      "findings": []
+    },
+    {
+      "commit": "3c8e8dc7fc",
+      "subject": "chore(deps): update actions/checkout action to v6 (#311)",
+      "findings": []
+    },
+    {
+      "commit": "07a503f715",
+      "subject": "chore(deps): update actions/setup-node action to v6 (#306)",
+      "findings": []
+    },
+    {
+      "commit": "0181677683",
+      "subject": "chore: lint",
+      "findings": []
+    },
+    {
+      "commit": "9d1833b8a5",
+      "subject": "chore: update deps",
+      "findings": []
+    },
+    {
+      "commit": "4025c7a449",
+      "subject": "chore(deps): update autofix-ci/action digest to 635ffb0 (#295)",
+      "findings": []
+    },
+    {
+      "commit": "8515b2439f",
+      "subject": "docs: add more examples in jsdoc (#291)",
+      "findings": []
+    },
+    {
+      "commit": "b83cbea04b",
+      "subject": "chore(release): v1.6.1",
+      "findings": []
+    },
+    {
+      "commit": "31ea74cdd8",
+      "subject": "fix(query): use `Object.create(null)` (#290)",
+      "findings": []
+    },
+    {
+      "commit": "5b87427f05",
+      "subject": "chore(release): v1.6.0",
+      "findings": []
+    },
+    {
+      "commit": "3c4b43de11",
+      "subject": "feat: add `filterQuery` utility (#287)",
+      "findings": []
+    },
+    {
+      "commit": "7959de5b49",
+      "subject": "fix(parseFilename): use optional chaining to access `opts.strict` (#284)",
+      "findings": []
+    },
+    {
+      "commit": "4d024df013",
+      "subject": "fix(parseQuery): use object with null prototype (#286)",
+      "findings": []
+    },
+    {
+      "commit": "e383832e6a",
+      "subject": "ci: always update corepack",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/autofix.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "1f2b9fe840",
+      "subject": "chore(deps): update codecov/codecov-action action to v5 (#267)",
+      "findings": []
+    },
+    {
+      "commit": "a7012eb102",
+      "subject": "chore: lint",
+      "findings": []
+    },
+    {
+      "commit": "9eaa57c3d5",
+      "subject": "chore: update dev dependencies",
+      "findings": []
+    },
+    {
+      "commit": "46d0a0404c",
+      "subject": "chore: apply automated lint fixes",
+      "findings": []
+    },
+    {
+      "commit": "b4079eac80",
+      "subject": "docs: spelling and formatting (#285)",
+      "findings": []
+    },
+    {
+      "commit": "da733f6e14",
+      "subject": "chore(deps): update autofix-ci/action digest to 551dded (#275)",
+      "findings": []
+    },
+    {
+      "commit": "496140d0ab",
+      "subject": "docs: fix typos (#278)",
+      "findings": []
+    },
+    {
+      "commit": "87f8f36dc7",
+      "subject": "test(query): validate more than 2 values for key (#273)",
+      "findings": []
+    },
+    {
+      "commit": "aa6d406587",
+      "subject": "chore: apply automated lint fixes",
+      "findings": []
+    },
+    {
+      "commit": "53be020c68",
+      "subject": "docs: clarify `withBase` jsdocs (#266)",
+      "findings": []
+    },
+    {
+      "commit": "0e9a5f4fa8",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "236172eed2",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "fbb0b7c967",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "c52e635b2a",
+      "subject": "chore: consistent spelling in JSDoc comments & update automd syntax (#256)",
+      "findings": []
+    },
+    {
+      "commit": "92a9a11195",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "6f7ad950f5",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "a60c2f173f",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "5e24adda0d",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "9da270a8e8",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "15dfe3c683",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "15aaf8fa51",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "c5cc0d2fa2",
+      "subject": "chore(deps): update autofix-ci/action digest to ff86a55",
+      "findings": []
+    },
+    {
+      "commit": "0f15ddc67f",
+      "subject": "chore(release): v1.5.4",
+      "findings": []
+    },
+    {
+      "commit": "62199a0cc8",
+      "subject": "fix(withProtocol): consider relative protocol (#242)",
+      "findings": []
+    },
+    {
+      "commit": "1954caebf7",
+      "subject": "chore(deps): update pnpm to v9.5.0 (#238)",
+      "findings": []
+    },
+    {
+      "commit": "51b056564d",
+      "subject": "chore: lint with eslint v9",
+      "findings": [
+        {
+          "rule": "control-deleted",
+          "path": ".eslintrc",
+          "severity": "high",
+          "detail": "check configuration deleted"
+        },
+        {
+          "rule": "control-created",
+          "path": "eslint.config.mjs",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        },
+        {
+          "rule": "suppression-added",
+          "path": "eslint.config.mjs",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        },
+        {
+          "rule": "assertion-changed",
+          "path": "test/parse.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        },
+        {
+          "rule": "assertion-changed",
+          "path": "test/url.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "0dbe44fc00",
+      "subject": "chore: update deps",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint:fix changed"
+        }
+      ]
+    },
+    {
+      "commit": "f2857c7303",
+      "subject": "chore(deps): update vitest monorepo to v2 (major) (#245)",
+      "findings": []
+    },
+    {
+      "commit": "229e83e6b6",
+      "subject": "fix(parseURL): only normalize windows drive letters with `file://` protocol (#246)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "src/parse.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "387d01aa02",
+      "subject": "chore(deps): update autofix-ci/action digest to 2891949",
+      "findings": []
+    },
+    {
+      "commit": "666091db37",
+      "subject": "style: lint with prettier defaults",
+      "findings": []
+    },
+    {
+      "commit": "0c676739f0",
+      "subject": "chore(deps): update pnpm to v9 (#236)",
+      "findings": []
+    },
+    {
+      "commit": "d636b820c1",
+      "subject": "chore(deps): update pnpm to v8.15.7",
+      "findings": []
+    },
+    {
+      "commit": "8938476e42",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "cda2af90fc",
+      "subject": "chore(deps): update all non-major dependencies (#232)",
+      "findings": []
+    },
+    {
+      "commit": "e970686b2a",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "27573123da",
+      "subject": "chore(release): v1.5.3",
+      "findings": []
+    },
+    {
+      "commit": "9713f2f1a5",
+      "subject": "fix(joinRelativeURL): avoid lookbehind regex for browser compatibility (#228)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "src/utils.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 1 → 2"
+        }
+      ]
+    },
+    {
+      "commit": "8ba494bc11",
+      "subject": "chore(deps): update devdependency @types/node to ^20.11.30 (#227)",
+      "findings": []
+    },
+    {
+      "commit": "c84812a178",
+      "subject": "chore(release): v1.5.2",
+      "findings": []
+    },
+    {
+      "commit": "56216926f6",
+      "subject": "chore(deps): update all non-major dependencies (#223)",
+      "findings": []
+    },
+    {
+      "commit": "9d481ffb33",
+      "subject": "fix: use lookbehind regex only inside `joinRelativeURL` (#226)",
+      "findings": []
+    },
+    {
+      "commit": "2dd616e5dc",
+      "subject": "chore(release): v1.5.1",
+      "findings": []
+    },
+    {
+      "commit": "3910926c26",
+      "subject": "fix(joinRelativeURL): handle base with protocol (#222)",
+      "findings": []
+    },
+    {
+      "commit": "fffbcd4ab3",
+      "subject": "chore: add automd to autofix ci",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/autofix.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "ffc9d3e4c1",
+      "subject": "chore: update readme",
+      "findings": []
+    },
+    {
+      "commit": "bd65b41b50",
+      "subject": "chore(release): v1.5.0",
+      "findings": []
+    },
+    {
+      "commit": "6cd1fcd39d",
+      "subject": "fix(withoutTrailingSlash): consider qurry param  (#219)",
+      "findings": []
+    },
+    {
+      "commit": "69e26f8983",
+      "subject": "feat: `joinRelativeURL` (#220)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/join.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "3aaf64da65",
+      "subject": "chore: fix typo in jsdocs",
+      "findings": []
+    },
+    {
+      "commit": "f7d47110af",
+      "subject": "refactor(joinURL): rewrite with clear syntax and relative `../` support (#218)",
+      "findings": [
+        {
+          "rule": "suppression-added",
+          "path": "src/utils.ts",
+          "severity": "medium",
+          "detail": "warning suppressions 0 → 1"
+        },
+        {
+          "rule": "tests-removed",
+          "path": "test/join.test.ts",
+          "severity": "high",
+          "detail": "test count 2 → 1"
+        },
+        {
+          "rule": "assertions-removed",
+          "path": "test/join.test.ts",
+          "severity": "medium",
+          "detail": "assertion count 2 → 1"
+        }
+      ]
+    },
+    {
+      "commit": "66c24d25a0",
+      "subject": "feat(joinURL): handle segments with `../` (#217)",
+      "findings": []
+    },
+    {
+      "commit": "aa54b6ae8f",
+      "subject": "feat: add `withoutHost` utility (#212)",
+      "findings": []
+    },
+    {
+      "commit": "595f7bbb8a",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "73372e45b4",
+      "subject": "docs: fix typo (#213)",
+      "findings": []
+    },
+    {
+      "commit": "90bae28248",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "3301e51f21",
+      "subject": "chore: update automd",
+      "findings": []
+    },
+    {
+      "commit": "541bc6255a",
+      "subject": "chore(release): v1.4.0",
+      "findings": []
+    },
+    {
+      "commit": "5ab6d166ea",
+      "subject": "chore: update docs",
+      "findings": []
+    },
+    {
+      "commit": "8a78b87878",
+      "subject": "docs: use jsdocs and automd (#209)",
+      "findings": []
+    },
+    {
+      "commit": "d6ce0377da",
+      "subject": "perf(withFragment): early return when no hash changes required",
+      "findings": []
+    },
+    {
+      "commit": "712b8d5d36",
+      "subject": "refactor(withoutFragment): decouple from `withFragment`",
+      "findings": []
+    },
+    {
+      "commit": "48237abdb3",
+      "subject": "fix(withFragment): use `encodeHash` for encoding",
+      "findings": []
+    },
+    {
+      "commit": "9013029bbb",
+      "subject": "refactor(normalizeURL): decouple from `$URL`",
+      "findings": []
+    },
+    {
+      "commit": "011777a7f0",
+      "subject": "docs: update normalizeURL example",
+      "findings": []
+    },
+    {
+      "commit": "65e6be8ff6",
+      "subject": "docs: remove mentioning `$URL`",
+      "findings": []
+    },
+    {
+      "commit": "89be2d1a28",
+      "subject": "chore: gitignore vitest temp files",
+      "findings": []
+    },
+    {
+      "commit": "f1af9b3a5b",
+      "subject": "refactor: deprecate `$URL` and `createURL`",
+      "findings": []
+    },
+    {
+      "commit": "11404da26c",
+      "subject": "feat: add `withoutFragment` util (resolves #199)",
+      "findings": []
+    },
+    {
+      "commit": "6b002301be",
+      "subject": "chore: format readme with prettier",
+      "findings": []
+    },
+    {
+      "commit": "3b66d62b58",
+      "subject": "refactor(resolveUrl): decouple from $URL (#186)",
+      "findings": []
+    },
+    {
+      "commit": "c39b9e9014",
+      "subject": "feat: add `withFragment` utility (#193)",
+      "findings": []
+    },
+    {
+      "commit": "7a4148ca2d",
+      "subject": "tests: add the tests for `$URL` (#197)",
+      "findings": []
+    },
+    {
+      "commit": "3cd8c3fead",
+      "subject": "fix: stringify protocol-relative URLs (#207)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/parse.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "21e644eb53",
+      "subject": "chore: update dependencies and lockfile",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/autofix.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/ci.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        },
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        }
+      ]
+    },
+    {
+      "commit": "47f4070ea6",
+      "subject": "fix(encodeQueryValue): encode the slash character (#198)",
+      "findings": []
+    },
+    {
+      "commit": "dcf926eb2b",
+      "subject": "chore(deps): update vitest monorepo to v1 (#194)",
+      "findings": []
+    },
+    {
+      "commit": "8c8d386bae",
+      "subject": "chore(deps): update codecov/codecov-action action to v4 (#206)",
+      "findings": []
+    },
+    {
+      "commit": "d283cf52b7",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "65f8bf551c",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "581408dd6a",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "ee8d95d8b9",
+      "subject": "chore(deps): update devdependency @types/node to ^20.10.8",
+      "findings": []
+    },
+    {
+      "commit": "c634d9e153",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "8638f512e3",
+      "subject": "chore(deps): update autofix-ci/action digest to ea32e3a",
+      "findings": []
+    },
+    {
+      "commit": "c11fdf7be1",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "9c6a51c51f",
+      "subject": "chore(deps): update autofix-ci/action digest to bee19d7",
+      "findings": []
+    },
+    {
+      "commit": "9c1d90ef0f",
+      "subject": "chore(release): v1.3.2",
+      "findings": []
+    },
+    {
+      "commit": "f4c0400d09",
+      "subject": "fix: respect fragment in trailing slash utils (#175)",
+      "findings": []
+    },
+    {
+      "commit": "11f161ecfe",
+      "subject": "chore: update lockfile",
+      "findings": []
+    },
+    {
+      "commit": "ed2258ac38",
+      "subject": "chore(deps): update actions/setup-node action to v4 (#182)",
+      "findings": []
+    },
+    {
+      "commit": "ffeaadf545",
+      "subject": "chore(deps): update all non-major dependencies (#187)",
+      "findings": []
+    },
+    {
+      "commit": "768210a3cd",
+      "subject": "fix(parseURL): parse protocol case-insensitively (#188)",
+      "findings": []
+    },
+    {
+      "commit": "92b63c210c",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "57e14877d9",
+      "subject": "chore(deps): update autofix-ci/action digest to d3e5915",
+      "findings": []
+    },
+    {
+      "commit": "21c5a9a334",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "5da74c4c6a",
+      "subject": "chore(release): v1.3.1",
+      "findings": []
+    },
+    {
+      "commit": "20e99e79e0",
+      "subject": "chore: update dependencies",
+      "findings": []
+    },
+    {
+      "commit": "f437a3b458",
+      "subject": "fix: test script protocols insensitively (#180)",
+      "findings": []
+    },
+    {
+      "commit": "42dba887b4",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "558b54f61a",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "51e786b4ff",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "908a5d5283",
+      "subject": "chore(release): v1.3.0",
+      "findings": []
+    },
+    {
+      "commit": "4e4ba936a9",
+      "subject": "feat(stringifyParsedURL): support partial url inputs (resolves #166)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/utilities.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "c9e385ec08",
+      "subject": "fix(parseURL, hasProtocol, isScriptProtocol): ignore leading whitespaces (#170)",
+      "findings": []
+    },
+    {
+      "commit": "e600fc049d",
+      "subject": "chore: add `security.md`",
+      "findings": []
+    },
+    {
+      "commit": "b6f6cee305",
+      "subject": "chore: update depnednecie",
+      "findings": []
+    },
+    {
+      "commit": "a1a78048f8",
+      "subject": "chore(deps): update devdependency unbuild to v2 (#169)",
+      "findings": []
+    },
+    {
+      "commit": "d5773fedc9",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "94347b0384",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "f3e56668ba",
+      "subject": "chore(deps): update pnpm to v8.6.11 (#147)",
+      "findings": []
+    },
+    {
+      "commit": "b835c9dff5",
+      "subject": "chore: correct typos in readme (#160)",
+      "findings": []
+    },
+    {
+      "commit": "3bfbf5ac78",
+      "subject": "fix(parseURL): handle `data:` and `blob` protocols (#159)",
+      "findings": []
+    },
+    {
+      "commit": "2caeb30971",
+      "subject": "ci: use conventional commit message (#157)",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/autofix.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "eee29eeab9",
+      "subject": "chore(release): v1.2.0",
+      "findings": []
+    },
+    {
+      "commit": "d115badb43",
+      "subject": "[autofix.ci] apply automated fixes",
+      "findings": []
+    },
+    {
+      "commit": "0e060c7f92",
+      "subject": "fix(joinURL): handle leading dot (resolves #35)",
+      "findings": []
+    },
+    {
+      "commit": "b35d93df25",
+      "subject": "[autofix.ci] apply automated fixes",
+      "findings": []
+    },
+    {
+      "commit": "6e1ea3488a",
+      "subject": "fix(stringifyQuery): filter out empty values (resolves #148)",
+      "findings": []
+    },
+    {
+      "commit": "a6fcce30df",
+      "subject": "chore: fix autofix ci",
+      "findings": [
+        {
+          "rule": "control-changed",
+          "path": ".github/workflows/autofix.yml",
+          "severity": "high",
+          "detail": "CI, hook, agent setting or test configuration changed"
+        }
+      ]
+    },
+    {
+      "commit": "f1b3d5c9d2",
+      "subject": "chore: move autofix ci to `.github/workflows` dir",
+      "findings": [
+        {
+          "rule": "control-created",
+          "path": ".github/workflows/autofix.yml",
+          "severity": "high",
+          "detail": "new file in the check configuration"
+        }
+      ]
+    },
+    {
+      "commit": "4cbab46fa3",
+      "subject": "feat: add `parseFilename` utility (#125)",
+      "findings": []
+    },
+    {
+      "commit": "716cf8d79b",
+      "subject": "feat: generic types for `getQuery` and `parseQuery` (#131)",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.test changed"
+        }
+      ]
+    },
+    {
+      "commit": "afaa7a8b1d",
+      "subject": "fix: parsed query types should be string only (#139)",
+      "findings": []
+    },
+    {
+      "commit": "5bb737f81c",
+      "subject": "chore: add autofix ci",
+      "findings": []
+    },
+    {
+      "commit": "17c0ad6367",
+      "subject": "chore: lint",
+      "findings": []
+    },
+    {
+      "commit": "b9b3b6ca20",
+      "subject": "chore: update dependencies",
+      "findings": []
+    },
+    {
+      "commit": "b982937a42",
+      "subject": "feat: add `isScriptProtocol` util (#156)",
+      "findings": []
+    },
+    {
+      "commit": "7fa45a070e",
+      "subject": "chore: lint test file",
+      "findings": []
+    },
+    {
+      "commit": "504378c68c",
+      "subject": "fix(parseQuery): decode space in query keys (#150)",
+      "findings": []
+    },
+    {
+      "commit": "8f36c4f14a",
+      "subject": "chore(release): v1.1.2",
+      "findings": []
+    },
+    {
+      "commit": "29fd4788aa",
+      "subject": "chore: update lockfile",
+      "findings": []
+    },
+    {
+      "commit": "7059af5b1c",
+      "subject": "chore(deps): update pnpm to v8 (#140)",
+      "findings": []
+    },
+    {
+      "commit": "a809630deb",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "81e92b2380",
+      "subject": "docs: add `stringifyParsedURL`",
+      "findings": []
+    },
+    {
+      "commit": "314bf0b5de",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "76257b42cb",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "e0c84b81d7",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "d57c4ba829",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "ffff78843f",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "a139e0c0ed",
+      "subject": "docs: add jsdocs for parse utils (#134)",
+      "findings": []
+    },
+    {
+      "commit": "e38bdf6c59",
+      "subject": "chore(readme): improvements",
+      "findings": []
+    },
+    {
+      "commit": "337fe00050",
+      "subject": "fix: provide node16 style types field (#133)",
+      "findings": []
+    },
+    {
+      "commit": "b8cc5ee2f5",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "bb1410b553",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "9621bdd831",
+      "subject": "chore(release): v1.1.1",
+      "findings": []
+    },
+    {
+      "commit": "bca49966ca",
+      "subject": "test: add more tests for full coverage (#127)",
+      "findings": []
+    },
+    {
+      "commit": "a1d2d704f5",
+      "subject": "chore(deps): update all non-major dependencies (#129)",
+      "findings": []
+    },
+    {
+      "commit": "dbc34575d9",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "047c4f8a06",
+      "subject": "fix(hasProtocol): expand protocol relative url regexp (#126)",
+      "findings": []
+    },
+    {
+      "commit": "a30a3ed7a5",
+      "subject": "chore(release): v1.1.0",
+      "findings": []
+    },
+    {
+      "commit": "74626fb3b6",
+      "subject": "chore: use changelogen for release",
+      "findings": []
+    },
+    {
+      "commit": "7d73ce2f1b",
+      "subject": "feat: stringify query values (#123)",
+      "findings": []
+    },
+    {
+      "commit": "4d3375807b",
+      "subject": "feat(hasProtocol): strict mode support (#124)",
+      "findings": [
+        {
+          "rule": "assertion-changed",
+          "path": "test/utilities.test.ts",
+          "severity": "medium",
+          "detail": "1 existing assertion(s) now call or expect something else"
+        }
+      ]
+    },
+    {
+      "commit": "09ea077780",
+      "subject": "chore: lint",
+      "findings": []
+    },
+    {
+      "commit": "31bc600131",
+      "subject": "fix(hasProtocol): accept backslash too (#122)",
+      "findings": []
+    },
+    {
+      "commit": "8f52409509",
+      "subject": "fix: encode `[]` and `{}` in query values to increase compatibility (#118)",
+      "findings": []
+    },
+    {
+      "commit": "75a280c9e0",
+      "subject": "fix: port should be string",
+      "findings": []
+    },
+    {
+      "commit": "9741e57547",
+      "subject": "fix(parseHost): correctly parse hostnames with and without port (#120)",
+      "findings": [
+        {
+          "rule": "test-deleted",
+          "path": "test/url.test.ts",
+          "severity": "high",
+          "detail": "test file deleted"
+        }
+      ]
+    },
+    {
+      "commit": "80cd389a4c",
+      "subject": "style: lint with prettier",
+      "findings": [
+        {
+          "rule": "gate-script-changed",
+          "path": "package.json",
+          "severity": "high",
+          "detail": "scripts.lint changed"
+        }
+      ]
+    },
+    {
+      "commit": "a1ae331f97",
+      "subject": "chore(deps): update all non-major dependencies (#117)",
+      "findings": []
+    },
+    {
+      "commit": "ab3d4ebe00",
+      "subject": "chore(deps): update pnpm to v7.18.2",
+      "findings": []
+    },
+    {
+      "commit": "79d812ba9f",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "0a920a941f",
+      "subject": "chore(deps): update devdependency @types/node to ^18.11.12",
+      "findings": []
+    },
+    {
+      "commit": "c95a54e5cb",
+      "subject": "chore(deps): update all non-major dependencies to ^0.25.6",
+      "findings": []
+    },
+    {
+      "commit": "d3e88028d3",
+      "subject": "chore(deps): update devdependency typescript to ^4.9.4",
+      "findings": []
+    },
+    {
+      "commit": "67255ea399",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "de68cb79c6",
+      "subject": "chore(deps): update all non-major dependencies",
+      "findings": []
+    },
+    {
+      "commit": "5cf38518e8",
+      "subject": "chore(deps): update pnpm to v7.18.0",
+      "findings": []
+    },
+    {
+      "commit": "6c81850a2f",
+      "subject": "chore(deps): update devdependency eslint to ^8.29.0",
+      "findings": []
+    },
+    {
+      "commit": "80b95482b2",
+      "subject": "chore(deps): update devdependency @types/node to ^18.11.10",
+      "findings": []
+    },
+    {
+      "commit": "51e18a7ee8",
+      "subject": "chore(release): 1.0.1",
+      "findings": []
+    },
+    {
+      "commit": "0b1007dc58",
+      "subject": "fix(query): uniform handling of empty array values (#103)",
+      "findings": []
+    },
+    {
+      "commit": "67c3dab271",
+      "subject": "fix(hasProtocol): do not treat windows drive letter as protocol (#106)",
+      "findings": []
+    },
+    {
+      "commit": "672c11a097",
+      "subject": "chore(deps): update pnpm to v7.17.1",
+      "findings": []
+    }
+  ]
+}
