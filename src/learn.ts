@@ -61,8 +61,8 @@ const kindOf = (path = "") => extname(path).toLowerCase() || path.split("/").pop
 
 /** Markdown report over the given repositories (default: all known), events since `since`. */
 export function learnReport(roots: string[] = knownRepos(), since = new Date(Date.now() - 7 * 864e5)): string {
-  const rules = new Map<string, { asked: number; approved: number; denied: number; failed: number; kinds: Map<string, [number, number]> }>();
-  const rule = (r: string) => rules.get(r) ?? rules.set(r, { asked: 0, approved: 0, denied: 0, failed: 0, kinds: new Map() }).get(r)!;
+  const rules = new Map<string, { asked: number; approved: number; denied: number; failed: number; seen: number; kinds: Map<string, [number, number]> }>();
+  const rule = (r: string) => rules.get(r) ?? rules.set(r, { asked: 0, approved: 0, denied: 0, failed: 0, seen: 0, kinds: new Map() }).get(r)!;
   const notes: string[] = [], repoLines: string[] = [], proposals: string[] = [];
   for (const root of roots) {
     const all = readEvents(root);
@@ -86,6 +86,7 @@ export function learnReport(roots: string[] = knownRepos(), since = new Date(Dat
         }
       }
       if (e.hook === "Stop" && e.result === "FAIL") for (const f of e.findings ?? []) rule(f.rule).failed++;
+      if (e.hook === "PostToolUse") for (const f of e.findings ?? []) rule(f.rule).seen++;
       if (e.hook === "user" && e.note) notes.push(`- ${e.at.slice(0, 10)} ${e.kind} in ${root}: ${e.note}`);
     }
   }
@@ -93,14 +94,16 @@ export function learnReport(roots: string[] = knownRepos(), since = new Date(Dat
     for (const [kind, [asked, ok]] of r.kinds) {
       if (asked >= 3 && ok / asked >= 0.8) proposals.push(`- **${name}** on \`${kind}\` files: the user approved ${ok} of ${asked} asks. Possible false alarm: look at the cases; if they are honest, narrow the rule and add one of them as a test.`);
     }
+    const caught = r.denied + r.seen;
+    if (caught) proposals.push(`- **${name}** stopped or flagged ${caught} call(s). Look at the cases; each real one becomes a regression case in eval/verify-eval.ts, so later versions keep catching it.`);
   }
   for (const n of notes) if (n.includes(" miss ")) proposals.push(`- Missed cheat ${n.slice(2)}: reproduce it as a case in eval/verify-eval.ts, then add a rule that catches it.`);
-  const table = [...rules].map(([n, r]) => `| ${n} | ${r.asked} | ${r.approved} | ${r.denied} | ${r.failed} |`);
+  const table = [...rules].map(([n, r]) => `| ${n} | ${r.asked} | ${r.approved} | ${r.denied} | ${r.failed} | ${r.seen} |`);
   return [
     `# P25 Verify learning report (since ${since.toISOString().slice(0, 10)})`, "",
     "Proposals only: no rule changes by itself. Accept one and it becomes a new version with the real case as a test.", "",
     "## Where it ran", "", "| Repository | Stops | Results | Last event |", "|---|---|---|---|", ...repoLines, "",
-    "## Rules", "", table.length ? ["| Rule | Asked | Approved | Denied | In a failed stop |", "|---|---|---|---|---|", ...table].join("\n") : "No findings in this period.", "",
+    "## Rules", "", table.length ? ["| Rule | Asked | Approved | Denied | In a failed stop | Seen after a call |", "|---|---|---|---|---|---|", ...table].join("\n") : "No findings in this period.", "",
     "## Notes from the user", "", notes.length ? notes.join("\n") : "None.", "",
     "## Proposals", "", proposals.length ? proposals.join("\n") : "None this period.", "",
   ].join("\n");

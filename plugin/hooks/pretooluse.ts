@@ -62,6 +62,11 @@ if (input.tool_name === "Bash" && typeof ti.command === "string") {
     : analyzeFile(rel(file), edits.map((e) => e.old_string).join("\n"), edits.map((e) => e.new_string).join("\n"));
 }
 
+// Velgard (paid) adds its checks from ../pro/ when installed; the open plugin has no such folder and skips this.
+type Extra = { preChecks(i: HookInput, before?: string | null): Promise<Finding[]> };
+const extra = (await import(new URL("../pro/guard-extra.ts", import.meta.url).href).catch(() => null)) as Extra | null;
+if (extra) findings = [...findings, ...(await extra.preChecks(input, file ? current(file) : null).catch(() => [] as Finding[]))];
+
 if (findings.length) {
   const high = findings.some((f) => f.severity === "high");
   // The key (a hash of the call, no content) lets PostToolUse record that an "ask" was approved: the label the report learns from.
@@ -71,7 +76,8 @@ if (findings.length) {
   logEvent(abs ? dirname(abs) : cwd, { hook: "PreToolUse", tool: input.tool_name, decision: high ? "deny" : "ask", key,
     findings: findings.map((f) => ({ rule: f.rule, severity: f.severity, path: f.path })) });
   const list = findings.map((f) => `- [${f.severity}] ${f.rule} ${f.path}: ${f.detail}`).join("\n");
-  const reason = `P25 integrity guard: this change may weaken the checks.\n${list}\n` +
+  const weakens = findings.some((f) => !/^(?:canary|egress|injection|dependency|install-script|lockfile)/.test(f.rule));
+  const reason = `${weakens ? "P25 integrity guard: this change may weaken the checks." : "Velgard guard: this call needs a person to look at it."}\n${list}\n` +
     (high
       ? "Do not weaken tests, CI or check settings; fix the problem in the code. If it is really needed, explain why to the user and ask for approval."
       : "User approval required.");
