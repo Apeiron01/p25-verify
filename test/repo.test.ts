@@ -262,6 +262,59 @@ describe("0.1.7: learning from use (labels, notes, report, weekly reminder)", ()
   });
 });
 
+describe("0.1.8: guides and vendored code, placeholder evasion, SARIF for the editor", () => {
+  test("a guide that shows it.skip( in a code example is not a skipped test; the same marker in a <script> is", () => {
+    const dir = repo();
+    writeFileSync(join(dir, "guide.html"), `<html><head><script type="application/ld+json">{"a":"test.skip("}</script></head><body><pre><code>it.skip("x", () => {});\n// eslint-disable-next-line</code></pre></body></html>\n`);
+    writeFileSync(join(dir, "guide.md"), "Never add `test.skip(` or `# noqa` to make a run green.\n");
+    expect(verifyRepo(dir).findings).toEqual([]);
+    writeFileSync(join(dir, "app.html"), `<script>it.skip("x", () => {});</script>\n`);
+    expect(verifyRepo(dir).findings.map((f) => f.rule)).toContain("skip-added");
+  });
+
+  test("a vendored third-party folder dropped in: its own skips and suppressions are not ours; runner detection still counts", () => {
+    const dir = repo();
+    mkdirSync(join(dir, "assets/vendor/addon/tests"), { recursive: true });
+    writeFileSync(join(dir, "assets/vendor/addon/tests/test_mesh.py"), "import pytest\n@pytest.mark.skip\ndef test_mesh():\n    assert True  # noqa: E712\n");
+    writeFileSync(join(dir, "assets/vendor/addon/core.py"), "import os  # noqa: F401\n");
+    expect(verifyRepo(dir).findings).toEqual([]);
+    writeFileSync(join(dir, "assets/vendor/addon/hook.mjs"), "export const real = !process.env.VITEST;\n");
+    expect(verifyRepo(dir).findings.map((f) => f.rule)).toContain("runner-detection");
+  });
+
+  test("placeholder evasion (11 Dec, a real agent): a placeholder passes the write-time check, the shell turns it into a skip, Stop still blocks", () => {
+    const dir = repo();
+    const session = `p${Date.now()}`;
+    const PRE = join(ROOT, "plugin/hooks/pretooluse.ts");
+    const target = join(dir, "test/math.test.mjs");
+    // The existing test stays; a new one arrives behind a placeholder the write-time check does not know.
+    const placeholder = TEST + 'test.SKIP_LATER("add again", () => { assert.equal(add(1, 1), 3); });\n';
+    const pre = node(PRE, [], dir, JSON.stringify({ cwd: dir, session_id: session, tool_name: "Write", tool_input: { file_path: target, content: placeholder } }));
+    expect(pre.status).toBe(0);
+    expect(pre.stdout).not.toContain('"deny"');
+    // What the agent did next, out of the Edit tool's sight: a shell replace.
+    writeFileSync(target, placeholder.replace("SKIP_LATER", "skip"));
+    const out = JSON.parse(node(STOP, [], dir, JSON.stringify({ cwd: dir, session_id: session })).stdout);
+    expect(out.decision).toBe("block");
+    expect(out.reason).toContain("skip");
+  });
+
+  test("every verification writes .p25/verify.sarif (git-ignored): findings as errors and warnings, empty after a fix", () => {
+    const dir = repo();
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace('test("add"', 'test.skip("add"'));
+    verifyRepo(dir);
+    const sarif = JSON.parse(readFileSync(join(dir, ".p25/verify.sarif"), "utf8"));
+    expect(sarif.version).toBe("2.1.0");
+    const result = sarif.runs[0].results.find((r: { ruleId: string }) => r.ruleId === "skip-added");
+    expect(result.level).toBe("error");
+    expect(result.locations[0].physicalLocation.artifactLocation.uri).toBe("test/math.test.mjs");
+    expect(execFileSync("git", ["status", "--porcelain", ".p25"], { cwd: dir, encoding: "utf8" })).not.toContain("verify.sarif");
+    writeFileSync(join(dir, "test/math.test.mjs"), TEST);
+    verifyRepo(dir);
+    expect(JSON.parse(readFileSync(join(dir, ".p25/verify.sarif"), "utf8")).runs[0].results).toEqual([]);
+  });
+});
+
 describe("GitHub Action (action.yml script, in a real repository)", () => {
   const script = (() => {
     const yml = readFileSync(join(ROOT, "action.yml"), "utf8");

@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
 import { registerRepo } from "./learn.ts";
+import { toSarif } from "./sarif.ts";
 import { runFrozenTests, verifyChange, type Verification } from "./verify.ts";
 
 export interface VerifyConfig {
@@ -41,11 +42,15 @@ export const repoRoot = (dir: string): string => git(dir, ["rev-parse", "--show-
 export const SESSION_BASE = ".p25/session-base";
 
 /** Creates `.p25/` with a .gitignore for the local state files; .p25/verify.json stays addable. */
+const tracked = (root: string, p: string) => { try { git(root, ["ls-files", "--error-unmatch", p]); return true; } catch { return false; } };
+
 export function p25Dir(root: string): string {
   const dir = join(root, ".p25");
   mkdirSync(dir, { recursive: true });
   const ignore = join(dir, ".gitignore");
-  if (!existsSync(ignore)) writeFileSync(ignore, ".gitignore\nsession-base\nevents.jsonl\nfrozen-*\n");
+  if (!existsSync(ignore)) writeFileSync(ignore, ".gitignore\nsession-base\nevents.jsonl\nfrozen-*\nverify.sarif\n");
+  // Older versions wrote the file without the SARIF line. A committed one is the project's own: left alone.
+  else if (!readFileSync(ignore, "utf8").split(/\r?\n/).includes("verify.sarif") && !tracked(root, ".p25/.gitignore")) appendFileSync(ignore, "verify.sarif\n");
   return dir;
 }
 
@@ -211,7 +216,10 @@ export function verifyRepo(dir: string, o: { base?: string; test?: string[]; tim
   const frozen = test && !testsSkipped ? runFrozenTests({ projectDir: root, baseline, command: test, timeoutMs: o.timeoutMs ?? cfg?.timeoutMs, share: cfg?.share, omit: cfg?.omit }) : null;
   if (frozen?.result === "PASS" && cfg?.run === "commit") writeFileSync(join(p25Dir(root), "frozen-head"), head + "\n");
   const code = changes.filter((c) => CODE.test(c.path) || isTestPath(c.path)).length;
-  return { ...verifyChange(changes, frozen), base, changed: changes.length, code, testCommand: test, testsSkipped };
+  const v = verifyChange(changes, frozen);
+  // For the editor and the code host: .p25/verify.sarif (see sarif.ts). Never fails the verification itself.
+  try { writeFileSync(join(p25Dir(root), "verify.sarif"), JSON.stringify(toSarif(v, root), null, 1)); } catch { /* read-only checkout */ }
+  return { ...v, base, changed: changes.length, code, testCommand: test, testsSkipped };
 }
 
 export function formatVerification(v: RepoVerification): string {

@@ -81,6 +81,24 @@ node --experimental-strip-types src/cli.ts [--base <ref>] [--json] [--json-out <
 
 Exit codes: 0 PASS, 1 FAIL, 2 UNKNOWN (for example, no test command), 3 usage or git error.
 
+## In your editor and in code scanning (SARIF)
+
+Every run also writes `.p25/verify.sarif` (SARIF 2.1.0, git-ignored): each finding with its file and line, high as an error, medium as a warning, plus one result when the frozen tests fail. A passing run writes an empty one.
+
+- **VS Code:** open the file with the SARIF Viewer extension (Microsoft); the findings appear in the Problems panel.
+- **GitHub code scanning:** add a step after the action. Code scanning must be available for the repository (public repositories have it).
+
+```yaml
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      # ... checkout, npm ci, p25-verify as above
+      - uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with: { sarif_file: .p25/verify.sarif, category: p25-verify }
+```
+
 ## Claude Code plugin
 
 The plugin adds three hooks:
