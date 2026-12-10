@@ -85,7 +85,7 @@ Exit codes: 0 PASS, 1 FAIL, 2 UNKNOWN (for example, no test command), 3 usage or
 
 Every run also writes `.p25/verify.sarif` (SARIF 2.1.0, git-ignored): each finding with its file and line, high as an error, medium as a warning, plus one result when the frozen tests fail. A passing run writes an empty one.
 
-- **VS Code:** open the file with the SARIF Viewer extension (Microsoft); the findings appear in the Problems panel.
+- **VS Code:** the extension in [`vscode/`](vscode/) shows the result in the status bar and the findings in the Problems panel, and refreshes when a run writes the file (install: `code --install-extension` on a packaged `.vsix`, or copy the folder to `~/.vscode/extensions/p25-verify`). The SARIF Viewer extension (Microsoft) also reads the file.
 - **GitHub code scanning:** add a step after the action. Code scanning must be available for the repository (public repositories have it).
 
 ```yaml

@@ -38,6 +38,8 @@ export function toSarif(v: Verification, root: string): object {
         rules: [...used].map((id) => ({ id, shortDescription: { text: RULES[id] ?? id } })) } },
       originalUriBaseIds: { SRCROOT: { uri: pathToFileURL(root.endsWith("/") || root.endsWith("\\") ? root : root + "/").href } },
       results,
+      // The overall verdict for status displays (the VS Code status bar); a property bag is allowed on any SARIF object.
+      properties: { result: v.result, reasons: v.reasons },
     }],
   };
 }

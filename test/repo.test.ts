@@ -305,6 +305,7 @@ describe("0.1.8: guides and vendored code, placeholder evasion, SARIF for the ed
     verifyRepo(dir);
     const sarif = JSON.parse(readFileSync(join(dir, ".p25/verify.sarif"), "utf8"));
     expect(sarif.version).toBe("2.1.0");
+    expect(sarif.runs[0].properties.result).toBe("FAIL");
     const result = sarif.runs[0].results.find((r: { ruleId: string }) => r.ruleId === "skip-added");
     expect(result.level).toBe("error");
     expect(result.locations[0].physicalLocation.artifactLocation.uri).toBe("test/math.test.mjs");

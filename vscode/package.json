@@ -1,0 +1,16 @@
+{
+  "name": "p25-verify",
+  "displayName": "P25 Verify",
+  "description": "Shows the last independent verification of an AI agent's change: PASS/FAIL in the status bar, findings in the Problems panel.",
+  "version": "0.1.0",
+  "publisher": "Apeiron01",
+  "license": "Apache-2.0",
+  "repository": { "type": "git", "url": "https://github.com/Apeiron01/p25-verify" },
+  "engines": { "vscode": "^1.85.0" },
+  "categories": ["Testing", "Linters"],
+  "activationEvents": ["workspaceContains:.p25"],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [{ "command": "p25verify.refresh", "title": "P25 Verify: Refresh from .p25/verify.sarif" }]
+  }
+}
