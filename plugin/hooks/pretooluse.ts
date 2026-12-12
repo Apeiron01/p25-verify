@@ -82,6 +82,6 @@ if (findings.length) {
       ? "Do not weaken tests, CI or check settings; fix the problem in the code. If it is really needed, explain why to the user and ask for approval."
       : "User approval required.");
   // systemMessage: the user sees it too, not only the agent.
-  const shown = `P25 Verify ${high ? "stopped" : "asks about"} a change that may weaken the checks: ${findings.map((f) => f.rule).join(", ")}`;
+  const shown = `${weakens ? "P25 Verify" : "Velgard"} ${high ? "stopped" : "asks about"} ${weakens ? "a change that may weaken the checks" : "a call"}: ${findings.map((f) => f.rule).join(", ")}`;
   process.stdout.write(JSON.stringify({ systemMessage: shown, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: high ? "deny" : "ask", permissionDecisionReason: reason } }));
 }
