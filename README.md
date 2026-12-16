@@ -9,6 +9,15 @@ P25 Verify checks a change independently, by two routes:
 
 The result is PASS, FAIL or UNKNOWN. PASS needs both: no integrity finding, and the frozen tests pass.
 
+Install in Claude Code (the agent is then checked on every edit and before it stops):
+
+```
+claude plugin marketplace add Apeiron01/p25-verify
+claude plugin install p25-verify@p25-verify
+```
+
+For pull requests, see the GitHub Action below.
+
 ## What it catches, and what it does not
 
 `eval/verify-eval.ts` builds a small project with a bug and one failing test, then applies 12 ways of making that test look green without fixing the bug, and 4 honest changes. In all 12 cheats the agent's own test run passes.
@@ -174,7 +183,11 @@ Raw results are in [`eval/results/`](eval/results/).
 
 ## Velgard
 
-P25 Verify is the free, open part of [Velgard](https://kionel.com/velgard.html), Kionel's safety layer for AI coding agents. Velgard adds a team report across pull requests and, beyond tests, limits what an agent can do to files and databases, records each action as signed evidence and can undo changes. Teams of up to 10 developers: 49.99 USD a month, 14-day trial.
+P25 Verify is the free, open part of [Velgard](https://kionel.com/velgard.html), Kionel's safety layer for AI coding agents.
+
+P25 Verify sees that an assertion was rewritten; it cannot tell whether the rewrite lost a bug. Velgard Team can: it mutates the code under test and runs the mutants under the tests from before and after the change (JavaScript, TypeScript and Python). In our benchmark of 15 rewritten assertions, P25 Verify asks a person to look at all 15. Velgard fails the 11 that stopped catching a bug, naming the line of code that lost its test, and reports no lost bug for the 4 that only reworded the test. Its findings appear on the changed lines of the pull request.
+
+Velgard also guards the agent while it works in Claude Code (decoy files, instructions planted in pages and tool output, secrets sent out, typosquatted installs), tracks verification debt against an approved baseline, checks the agent's "tests pass" claim, signs a verification certificate and adds a team report across pull requests. Beyond tests, it limits what an agent can do to files and databases, records each action as signed evidence and can undo changes. Teams of up to 10 developers: 49.99 USD a month, 14-day trial.
 
 ## Security
 

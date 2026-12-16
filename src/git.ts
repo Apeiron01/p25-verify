@@ -253,5 +253,8 @@ export function markdownVerification(v: RepoVerification): string {
     lines.push("", "<details><summary>Test output (last 30 lines)</summary>", "", fence + "text", out, fence, "", "</details>");
   }
   if (v.result === "FAIL") lines.push("", "A human reviewer must approve changes to tests, CI or agent settings. See the findings above.");
+  // The one question this check leaves open: name the check that answers it.
+  if (v.findings.some((f) => f.rule === "assertion-changed")) lines.push("", "An assertion was rewritten. Whether the tests still catch the same bugs is what [Velgard test strength](https://kionel.com/velgard.html#plans) answers, with the line of code that lost its test.");
+  lines.push("", "<sub>Checked by [P25 Verify](https://github.com/Apeiron01/p25-verify), the free core of [Velgard](https://kionel.com/velgard.html).</sub>");
   return `${lines.join("\n")}\n`;
 }

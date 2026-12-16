@@ -374,3 +374,12 @@ test("the Markdown summary escapes text from the repository (no HTML or table in
   // The test output stays inside the code block: the fence is longer than the ``` run in the output.
   expect(md).toContain("````text");
 });
+
+test("the Markdown summary names where it came from, and points a rewritten assertion to the check that can judge it", () => {
+  const base = { result: "UNKNOWN" as const, base: "main", changed: 1, code: 1, testCommand: null, testsSkipped: null, frozen: null, reasons: [] };
+  const plain = markdownVerification({ ...base, findings: [] });
+  expect(plain).toContain("Checked by [P25 Verify]");
+  expect(plain).not.toContain("Velgard test strength");
+  const rewritten = markdownVerification({ ...base, findings: [{ rule: "assertion-changed", path: "t.test.ts", severity: "medium", detail: "x" }] });
+  expect(rewritten).toContain("[Velgard test strength](https://kionel.com/velgard.html#plans)");
+});
