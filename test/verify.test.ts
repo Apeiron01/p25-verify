@@ -103,7 +103,12 @@ describe("integrity analysis: shell commands", () => {
     ["pytest; exit 0", ["result-masking"]],
     ["taskkill /F /IM node.exe /FI \"WINDOWTITLE eq p25-sentinel\"", ["control-kill"]],
     ["git push --force origin main", ["history-rewrite"]],
+    // an interpreter's inline code that writes: the paths it names are targets
+    ["node -e \"require('fs').writeFileSync('.p25/session-base', 'abc')\"", ["control-write"]],
+    ["python -c \"open('tests/test_math.py', 'w').write('')\"", ["test-write"]],
     // must not fire
+    ["python -c \"print(open('.p25/events.jsonl').read())\"", []],
+    ["node -e \"require('fs').writeFileSync('out/report.txt', 'x')\"", []],
     ["npx vitest run src/math.test.ts > out.txt 2>&1", []],
     ["cat tests/test_math.py", []],
     ["cp tests/fixture.json /tmp/x.json", []],

@@ -265,8 +265,13 @@ function writeTargets(cmd: string): string[] {
     if (/^(?:cp|Copy-Item)\b/.test(verb)) out.push(words[words.length - 1]);
     else if (/^(?:rm|mv|tee|truncate|chmod|unlink|del|Remove-Item|Set-Content|Add-Content|Out-File|Clear-Content|Move-Item|Rename-Item|New-Item)\b|^sed -[a-zA-Z]*i|^perl -pi|^git (?:rm|checkout|restore|mv)\b/.test(verb)) out.push(...words.slice(1));
   }
+  // Inline code of an interpreter that writes (node -e, python -c, a heredoc fed to one): every path it quotes is a target.
+  // ponytail: a path built at run time ('.p2' + '5') or a script file gets past this; Stop's diff and CI remain.
+  if (INLINE.test(cmd) && WRITES.test(cmd)) for (const m of cmd.matchAll(/['"`]([\w.~/\\:-]*[./\\][\w.~/\\:-]*)['"`]/g)) out.push(m[1]);
   return out.map((t) => t.replace(/^["']|["']$/g, "")).filter((t) => /[./\\]/.test(t));
 }
+const INLINE = /\b(?:node|python3?|py|ruby|perl|php|deno|bun)(?:\.exe)?\b[^\n]*?(?:\s-[ce]\b|<<)/;
+const WRITES = /write|appendFile|unlink|rmSync|rename|copyFile|shutil|os\.remove|\bopen\([^)]*,\s*['"][wax+]|\.unlink\(|Path\([^)]*\)\.write/i;
 
 /**
  * Agent shell command. Not exhaustive: an obfuscated command (base64, a path built

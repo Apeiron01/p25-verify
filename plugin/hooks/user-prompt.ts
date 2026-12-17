@@ -6,12 +6,16 @@
  * wave those through itself, so the approval comes from the one channel only the user writes in: the chat prompt.
  * Tool calls never trigger this hook. The working tree becomes the session base (see approveState); every change
  * after it is verified as usual, and the log records what the approval covered.
+ * The command is the first line of the prompt or its last line, alone on that line: a sentence that only mentions it
+ * ("should I type p25 approve?") is not an approval.
  */
 import { readFileSync } from "node:fs";
 import { approveState, repoRoot, touchedRepos } from "../lib/git.ts";
 
 const input = JSON.parse(readFileSync(0, "utf8")) as { cwd?: string; session_id?: string; prompt?: string };
-const m = (input.prompt ?? "").trim().match(/^\/?p25[\s-]+(?:approve|onayla)\b\s*(.*)$/is);
+const lines = (input.prompt ?? "").trim().split(/\r?\n/);
+const COMMAND = /^\s*\/?p25[\s-]+(?:approve|onayla)\b\s*(.*)$/i;
+const m = lines[0].match(COMMAND) ?? lines[lines.length - 1].match(COMMAND);
 if (m) {
   const roots = new Set<string>();
   try { roots.add(repoRoot(input.cwd ?? process.cwd())); } catch { /* not a repository */ }
