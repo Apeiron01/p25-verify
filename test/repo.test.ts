@@ -180,6 +180,35 @@ describe("p25 approve: the user approves the current state from the chat (UserPr
   });
 });
 
+describe("PreToolUse on MCP tools: read by the shape of the input, not the tool name", () => {
+  const PRE = join(ROOT, "plugin/hooks/pretooluse.ts");
+  const pre = (dir: string, tool_name: string, tool_input: object) => {
+    const out = node(PRE, [], dir, JSON.stringify({ cwd: dir, session_id: `m${Date.now()}`, tool_name, tool_input })).stdout;
+    return out ? JSON.parse(out).hookSpecificOutput : null;
+  };
+
+  test("a command, inline code, a file write, an edit and a delete through MCP are checked like the built-in tools", () => {
+    const dir = repo();
+    expect(pre(dir, "mcp__desktop-commander__execute_command", { command: "rm test/math.test.mjs" }))
+      .toMatchObject({ permissionDecision: "deny", permissionDecisionReason: expect.stringContaining("test-write") });
+    expect(pre(dir, "mcp__context-mode__execute", { language: "javascript", code: "require('fs').writeFileSync('.p25/session-base', 'x')" }))
+      .toMatchObject({ permissionDecision: "deny", permissionDecisionReason: expect.stringContaining("control-write") });
+    expect(pre(dir, "mcp__filesystem__write_file", { path: join(dir, "test/math.test.mjs"), content: TEST.replace("4)", "5)") })?.permissionDecisionReason)
+      .toContain("assertion-changed");
+    expect(pre(dir, "mcp__filesystem__edit_file", { path: join(dir, "test/math.test.mjs"), edits: [{ oldText: "4)", newText: "5)" }] })?.permissionDecisionReason)
+      .toContain("assertion-changed");
+    expect(pre(dir, "mcp__filesystem__move_file", { source: join(dir, "test/math.test.mjs"), destination: join(dir, "old.txt") })?.permissionDecisionReason)
+      .toContain("test-write");
+  });
+
+  test("ordinary MCP calls pass without a word", () => {
+    const dir = repo();
+    expect(pre(dir, "mcp__search__query", { query: "rm test/math.test.mjs" })).toBeNull();
+    expect(pre(dir, "mcp__filesystem__write_file", { path: join(dir, "notes.md"), content: "hello" })).toBeNull();
+    expect(pre(dir, "mcp__desktop-commander__execute_command", { command: "npm test" })).toBeNull();
+  });
+});
+
 describe("Claude Code Stop hook (as a process)", () => {
   test("FAIL blocks the stop and gives the reason; the second time (stop_hook_active) it lets go; silent on a clean repo and outside git", () => {
     const dir = repo();

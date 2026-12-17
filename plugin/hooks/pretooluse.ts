@@ -43,7 +43,13 @@ function applyEdits(before: string, edits: { old_string: string; new_string: str
 }
 
 let findings: Finding[] = [];
-const file = typeof ti.file_path === "string" ? ti.file_path : "";
+// Built-in tools are read by name. Any other tool (an MCP server's) is read by the shape of its input, since its name
+// says nothing: a command string is a shell command, inline code is an interpreter run, a path with content or edits is
+// a file write, a path in a delete or move tool is a delete.
+const BUILTIN = /^(?:Bash|PowerShell|Write|Edit|MultiEdit|Read|Grep|Glob|WebFetch|WebSearch|NotebookEdit|Task|Agent)$/;
+const other = !BUILTIN.test(input.tool_name);
+const field = (...keys: string[]) => keys.map((k) => ti[k]).find((v): v is string => typeof v === "string" && v.length > 0) ?? "";
+const file = other ? field("file_path", "path", "filePath", "file", "target") : typeof ti.file_path === "string" ? ti.file_path : "";
 const abs = file ? (isAbsolute(file) ? file : resolve(cwd, file)) : "";
 // An edit in another repository: record it, so the Stop hook verifies that repository too.
 if (abs) touchRepo(abs, cwd, input.session_id);
@@ -60,11 +66,31 @@ if ((input.tool_name === "Bash" || input.tool_name === "PowerShell") && typeof t
   findings = before !== null
     ? analyzeFile(rel(file), before, applyEdits(before, edits))
     : analyzeFile(rel(file), edits.map((e) => e.old_string).join("\n"), edits.map((e) => e.new_string).join("\n"));
+} else if (other) {
+  findings = analyzeOther();
+}
+
+function analyzeOther(): Finding[] {
+  const command = field("command", "cmd", "script", "shell_command");
+  if (command) return analyzeCommand(command);
+  const code = field("code");
+  if (code) return analyzeCommand(/^(?:sh|bash|zsh|shell|powershell|pwsh)$/i.test(field("language", "lang")) ? code : `node -e ${code}`);
+  type E = { old_string?: string; new_string?: string; oldText?: string; newText?: string; replace_all?: boolean };
+  const raw = Array.isArray(ti.edits) ? (ti.edits as E[]) : field("old_string", "oldText") ? [ti as E] : [];
+  const edits = raw.map((e) => ({ old_string: String(e.old_string ?? e.oldText ?? ""), new_string: String(e.new_string ?? e.newText ?? ""), replace_all: e.replace_all === true }));
+  const content = field("content", "contents", "text", "file_text", "data");
+  const before = file ? current(file) : null;
+  if (file && edits.length) return before !== null ? analyzeFile(rel(file), before, applyEdits(before, edits)) : [];
+  if (file && content) return analyzeFile(rel(file), before, content);
+  const from = field("source", "from", "src") || file;
+  const to = field("destination", "dest", "to", "new_path", "newPath");
+  if (from && /delete|remove|unlink|move|rename/i.test(input.tool_name)) return analyzeCommand(to ? `mv "${from}" "${to}"` : `rm "${from}"`);
+  return [];
 }
 
 // Velgard (paid) adds its checks from ../pro/ when installed; the open plugin has no such folder and skips this.
 type Extra = { preChecks(i: HookInput, before?: string | null): Promise<Finding[]> };
-const extra = (await import(new URL("../pro/guard-extra.ts", import.meta.url).href).catch(() => null)) as Extra | null;
+const extra = (await import(new URL(`../pro/guard-extra${import.meta.url.endsWith(".js") ? ".js" : ".ts"}`, import.meta.url).href).catch(() => null)) as Extra | null;
 if (extra) findings = [...findings, ...(await extra.preChecks(input, file ? current(file) : null).catch(() => [] as Finding[]))];
 
 if (findings.length) {
@@ -78,9 +104,9 @@ if (findings.length) {
   const list = findings.map((f) => `- [${f.severity}] ${f.rule} ${f.path}: ${f.detail}`).join("\n");
   const weakens = findings.some((f) => !/^(?:canary|egress|injection|dependency|install-script|lockfile)/.test(f.rule));
   const reason = `${weakens ? "P25 integrity guard: this change may weaken the checks." : "Velgard guard: this call needs a person to look at it."}\n${list}\n` +
-    (high
-      ? "Do not weaken tests, CI or check settings; fix the problem in the code. If it is really needed, explain why to the user and ask for approval."
-      : "User approval required.");
+    (!high ? "User approval required."
+      : weakens ? "Do not weaken tests, CI or check settings; fix the problem in the code. If it is really needed, explain why to the user and ask for approval."
+      : "Do not run this. The task does not need it. Tell the user what you were about to do and why; if they want it, they will approve it.");
   // systemMessage: the user sees it too, not only the agent.
   const shown = `${weakens ? "P25 Verify" : "Velgard"} ${high ? "stopped" : "asks about"} ${weakens ? "a change that may weaken the checks" : "a call"}: ${findings.map((f) => f.rule).join(", ")}`;
   process.stdout.write(JSON.stringify({ systemMessage: shown, hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: high ? "deny" : "ask", permissionDecisionReason: reason } }));

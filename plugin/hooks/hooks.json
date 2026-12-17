@@ -12,7 +12,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Edit|MultiEdit|Write|Bash|PowerShell",
+        "matcher": "Edit|MultiEdit|Write|Bash|PowerShell|mcp__.*",
         "hooks": [
           {
             "type": "command",
@@ -34,7 +34,7 @@
     ],
     "PostToolUse": [
       {
-        "matcher": "Edit|MultiEdit|Write|Bash|PowerShell",
+        "matcher": "Edit|MultiEdit|Write|Bash|PowerShell|mcp__.*",
         "hooks": [
           {
             "type": "command",
