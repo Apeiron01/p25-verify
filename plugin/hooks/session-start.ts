@@ -2,12 +2,13 @@
 /**
  * Claude Code SessionStart hook: records the commit the session starts at, so the Stop hook
  * compares against it even if the agent commits its change (which moves HEAD). A new session
- * (startup, clear) records HEAD; a resumed or compacted one keeps the old base if HEAD still descends from it.
+ * (startup, clear) records HEAD; a resumed or compacted one keeps the old base if HEAD still descends from it,
+ * or if it is a state the user approved (`p25 approve`) on top of HEAD's history.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { p25Dir, repoRoot, SESSION_BASE } from "../lib/git.ts";
+import { p25Dir, repoRoot, SESSION_BASE, usableBase } from "../lib/git.ts";
 import { knownRepos, reportDue } from "../lib/learn.ts";
 
 const input = JSON.parse(readFileSync(0, "utf8")) as { cwd?: string; source?: string };
@@ -17,9 +18,7 @@ try {
   const file = join(root, SESSION_BASE);
   const resumed = input.source === "resume" || input.source === "compact";
   const old = resumed && existsSync(file) ? readFileSync(file, "utf8").trim() : "";
-  let keep = false;
-  if (old) { try { git("merge-base", "--is-ancestor", old, "HEAD"); keep = true; } catch { /* stale */ } }
-  if (!keep) {
+  if (!(old && usableBase(root, old))) {
     p25Dir(root);
     writeFileSync(file, git("rev-parse", "HEAD") + "\n");
   }

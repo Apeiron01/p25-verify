@@ -111,11 +111,12 @@ Every run also writes `.p25/verify.sarif` (SARIF 2.1.0, git-ignored): each findi
 
 ## Claude Code plugin
 
-The plugin adds three hooks:
+The plugin adds these hooks:
 
-- **PreToolUse:** checks each Edit, Write and Bash call. A high finding is denied, a medium finding asks you. It never answers "allow", so it cannot loosen your permission settings.
+- **PreToolUse:** checks each Edit, Write, Bash and PowerShell call. A high finding is denied, a medium finding asks you. It never answers "allow", so it cannot loosen your permission settings.
 - **SessionStart:** records the commit the session started at, under `.p25/session-base`.
 - **Stop:** before the agent finishes, runs the verification against that commit. On FAIL the agent is told what failed and asked to fix the code, not the tests. It nudges once, so it cannot trap the agent in a loop.
+- **You approve, the agent cannot:** some test changes are right, such as a behaviour change you asked for. Type `p25 approve <reason>` in the chat (`p25 onayla` works too). The current working tree becomes the session base, so Stop verifies only the changes made after it, and the log records what the approval covered. The approval runs in the UserPromptSubmit hook, which only a prompt you type triggers; no tool call of the agent can.
 - **Other repositories:** an Edit or Write in another repository (an absolute path outside the working directory) records that repository's commit at the first edit, and Stop verifies it as well.
 - **Local log:** every Stop writes one line to `.p25/events.jsonl` (result, changed files, how many of them are code, finding rules and paths; never content), a clean one too, so an empty log means the hook did not run.
 - **Learning, proposals only:** when the guard asks about a call and the call goes ahead, PostToolUse logs that you approved it (a hash of the call, no content). Three commands work on the log, and the user and the agent both see the result:

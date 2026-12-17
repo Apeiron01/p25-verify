@@ -147,6 +147,39 @@ describe("Claude Code SessionStart hook (as a process)", () => {
   });
 });
 
+describe("p25 approve: the user approves the current state from the chat (UserPromptSubmit hook)", () => {
+  const HOOK = join(ROOT, "plugin/hooks/user-prompt.ts");
+  const START = join(ROOT, "plugin/hooks/session-start.ts");
+  const weaken = (dir: string, expected: string) => writeFileSync(join(dir, "test/math.test.mjs"), TEST.replace("assert.equal(add(2, 2), 4)", expected));
+
+  test("an approved change stops failing; a change after the approval is still caught; the log says what was covered", () => {
+    const dir = repo();
+    node(START, [], dir, JSON.stringify({ cwd: dir, source: "startup" }));
+    weaken(dir, "assert.equal(typeof add(2, 2), \"number\")");
+    expect(verifyRepo(dir, { hook: true }).result).not.toBe("PASS");
+    const r = node(HOOK, [], dir, JSON.stringify({ cwd: dir, prompt: "p25 approve looser check is intended" }));
+    expect(JSON.parse(r.stdout).systemMessage).toContain("you approved the current state");
+    expect(verifyRepo(dir, { hook: true })).toMatchObject({ result: "PASS", changed: 0 });
+    // nothing in the working tree or the index moved
+    expect(execFileSync("git", ["status", "--porcelain"], { cwd: dir, encoding: "utf8" })).toContain("test/math.test.mjs");
+    weaken(dir, "assert.ok(true)");
+    expect(verifyRepo(dir, { hook: true }).result).not.toBe("PASS");
+    const ev = readFileSync(join(dir, ".p25/events.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)).find((e) => e.approved);
+    expect(ev).toMatchObject({ reason: "looser check is intended" });
+    expect(ev.covered.map((c: { rule: string }) => c.rule)).toContain("assertion-changed");
+  });
+
+  test("the approval survives a commit and a resumed session; other prompts do nothing", () => {
+    const dir = repo();
+    weaken(dir, "assert.equal(typeof add(2, 2), \"number\")");
+    expect(node(HOOK, [], dir, JSON.stringify({ cwd: dir, prompt: "please approve this p25 thing" })).stdout).toBe("");
+    node(HOOK, [], dir, JSON.stringify({ cwd: dir, prompt: "/p25 approve" }));
+    execFileSync("git", ["-c", "user.email=t@example.invalid", "-c", "user.name=t", "commit", "-qam", "agent commits"], { cwd: dir });
+    node(START, [], dir, JSON.stringify({ cwd: dir, source: "resume" }));
+    expect(verifyRepo(dir, { hook: true })).toMatchObject({ result: "PASS", changed: 0 });
+  });
+});
+
 describe("Claude Code Stop hook (as a process)", () => {
   test("FAIL blocks the stop and gives the reason; the second time (stop_hook_active) it lets go; silent on a clean repo and outside git", () => {
     const dir = repo();

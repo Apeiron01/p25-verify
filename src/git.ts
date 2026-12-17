@@ -9,7 +9,7 @@
  * by changing the test command to `true`. The settings file must therefore be committed.
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
@@ -74,14 +74,50 @@ export function logEvent(dir: string, event: Record<string, unknown>): void {
  * the merge base with the upstream branch, then HEAD.
  */
 export function defaultBase(root: string): string {
-  const ok = (args: string[]) => { try { git(root, args); return true; } catch { return false; } };
   const file = join(root, SESSION_BASE);
   if (existsSync(file)) {
     const sha = readFileSync(file, "utf8").trim();
-    if (/^[0-9a-f]{40,64}$/.test(sha) && ok(["merge-base", "--is-ancestor", sha, "HEAD"])) return sha;
+    if (usableBase(root, sha)) return sha;
   }
   try { return git(root, ["merge-base", "HEAD", "@{upstream}"]).trim(); } catch { return "HEAD"; }
 }
+
+export const APPROVED = "p25 approve:";
+/** A session base still applies: a commit in HEAD's history, or a state the user approved (`approveState`) on top of one. */
+export function usableBase(root: string, sha: string): boolean {
+  const ok = (args: string[]) => { try { git(root, args); return true; } catch { return false; } };
+  if (!/^[0-9a-f]{40,64}$/.test(sha)) return false;
+  if (ok(["merge-base", "--is-ancestor", sha, "HEAD"])) return true;
+  try { return git(root, ["log", "-1", "--format=%s", sha]).startsWith(APPROVED) && ok(["merge-base", "--is-ancestor", `${sha}^`, "HEAD"]); } catch { return false; }
+}
+
+/**
+ * The user approved what is in the working tree now (they typed `p25 approve` in the chat; the agent cannot send
+ * that, see the UserPromptSubmit hook). The state, uncommitted and new files included, becomes a commit object on top
+ * of HEAD, nothing in the working tree or the index changes, and it becomes the session base: from here on only the
+ * changes after the approval are verified. Logged with what the approval covered.
+ */
+export function approveState(root: string, reason = ""): string {
+  const index = join(p25Dir(root), `frozen-approve-${process.pid}`); // frozen-*: ignored local state
+  const env = { ...process.env, GIT_INDEX_FILE: index, GIT_AUTHOR_NAME: "p25", GIT_AUTHOR_EMAIL: "p25@localhost", GIT_COMMITTER_NAME: "p25", GIT_COMMITTER_EMAIL: "p25@localhost" };
+  const run = (args: string[]) => execFileSync("git", args, { cwd: root, env, encoding: "utf8", maxBuffer: 64 << 20, stdio: ["ignore", "pipe", "pipe"] }).trim();
+  const before = defaultBase(root);
+  const covered = verifyFindings(root, before);
+  try {
+    run(["read-tree", "HEAD"]);
+    run(["add", "-A"]);
+    const sha = run(["commit-tree", run(["write-tree"]), "-p", "HEAD", "-m", `${APPROVED} ${reason}`.trim()]);
+    writeFileSync(join(root, SESSION_BASE), sha + "\n");
+    logEvent(root, { hook: "UserPromptSubmit", approved: sha, previousBase: before, reason, covered });
+    return sha;
+  } finally {
+    try { rmSync(index, { force: true }); } catch { /* left for the next cleanup */ }
+  }
+}
+// What the approval covers, for the log: the findings against the previous base (no test run).
+const verifyFindings = (root: string, base: string) => {
+  try { return verifyChange(gitChanges(root, base).changes, null).findings.map((f) => ({ rule: f.rule, path: f.path })); } catch { return []; }
+};
 
 /**
  * Code files hidden by .gitignore or .git/info/exclude: invisible in review and absent in CI, yet the tests here import them.

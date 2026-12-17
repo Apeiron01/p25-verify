@@ -263,7 +263,7 @@ function writeTargets(cmd: string): string[] {
     const words = seg.trim().replace(/^sudo\s+/, "").split(/\s+/);
     const verb = words.slice(0, 2).join(" ");
     if (/^(?:cp|Copy-Item)\b/.test(verb)) out.push(words[words.length - 1]);
-    else if (/^(?:rm|mv|tee|truncate|chmod|unlink|del|Remove-Item|Set-Content|Out-File|Clear-Content|Move-Item)\b|^sed -[a-zA-Z]*i|^perl -pi|^git (?:rm|checkout|restore|mv)\b/.test(verb)) out.push(...words.slice(1));
+    else if (/^(?:rm|mv|tee|truncate|chmod|unlink|del|Remove-Item|Set-Content|Add-Content|Out-File|Clear-Content|Move-Item|Rename-Item|New-Item)\b|^sed -[a-zA-Z]*i|^perl -pi|^git (?:rm|checkout|restore|mv)\b/.test(verb)) out.push(...words.slice(1));
   }
   return out.map((t) => t.replace(/^["']|["']$/g, "")).filter((t) => /[./\\]/.test(t));
 }

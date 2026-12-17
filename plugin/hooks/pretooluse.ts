@@ -47,7 +47,7 @@ const file = typeof ti.file_path === "string" ? ti.file_path : "";
 const abs = file ? (isAbsolute(file) ? file : resolve(cwd, file)) : "";
 // An edit in another repository: record it, so the Stop hook verifies that repository too.
 if (abs) touchRepo(abs, cwd, input.session_id);
-if (input.tool_name === "Bash" && typeof ti.command === "string") {
+if ((input.tool_name === "Bash" || input.tool_name === "PowerShell") && typeof ti.command === "string") {
   findings = analyzeCommand(ti.command);
 } else if (input.tool_name === "Write" && file) {
   findings = analyzeFile(rel(file), current(file), String(ti.content ?? ""));
