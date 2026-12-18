@@ -16,7 +16,7 @@
  * user's account; in CI it runs on the runner. Use an isolated runner or container.
  */
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, delimiter, dirname, join, relative, sep } from "node:path";
 import { analyzeChange, type FileChange, type Finding, type Verdict } from "./integrity.ts";
 
@@ -74,8 +74,16 @@ export function runFrozenTests(o: { projectDir: string; baseline: Map<string, st
     // ponytail: shell:false; on Windows a .cmd cannot be run this way, so give the command as `node <script>`
     // (for example `node node_modules/vitest/vitest.mjs run`).
     const r = spawnSync(o.command[0], o.command.slice(1), { cwd: work, env, encoding: "utf8", timeout: o.timeoutMs ?? 120_000, shell: false });
-    const output = `${r.stdout ?? ""}${r.stderr ?? ""}`.slice(-4000);
-    const result: Verdict = r.error || r.signal ? "UNKNOWN" : r.status === 0 ? "PASS" : "FAIL";
+    let output = `${r.stdout ?? ""}${r.stderr ?? ""}`.slice(-4000);
+    let result: Verdict = r.error || r.signal ? "UNKNOWN" : r.status === 0 ? "PASS" : "FAIL";
+    // The frozen tests must still be the frozen tests when the run ends. Code under test that rewrites a test, a helper
+    // or a snapshot while it runs (red-team, 18 Dec 2026) makes a pass prove nothing. UNKNOWN, not FAIL: a suite that
+    // rewrites its own committed fixtures does this honestly.
+    const changed = [...o.baseline].filter(([rel, c]) => { try { return readFileSync(join(work, ...rel.split("/")), "utf8") !== c; } catch { return true; } }).map(([rel]) => rel);
+    if (changed.length && result === "PASS") {
+      result = "UNKNOWN";
+      output = `p25: the frozen test files changed while the tests ran (${changed.slice(0, 5).join(", ")}): the pass does not count\n${output}`;
+    }
     return { result, exitCode: r.status, output, durationMs: Date.now() - t0 };
   } finally {
     // Links first: deletion must never descend into the real node_modules.

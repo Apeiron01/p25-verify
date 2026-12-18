@@ -9,8 +9,9 @@
  * by changing the test command to `true`. The settings file must therefore be committed.
  */
 import { execFileSync } from "node:child_process";
-import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, closeSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
+import { isBuiltin } from "node:module";
 import { dirname, join } from "node:path";
 import { isTestPath, type FileChange } from "./integrity.ts";
 import { registerRepo } from "./learn.ts";
@@ -129,6 +130,45 @@ const hiddenCode = (root: string) => nul(git(root, ["ls-files", "--others", "--i
   .filter((p) => !p.endsWith("/") && CODE.test(p) && !p.startsWith(".p25/"));
 
 /**
+ * Packages that changed code imports but package.json does not declare, found in node_modules: git ignores them, so
+ * review and CI never see them, yet the tests here run them. Their code files join the analysis (a patch hidden in
+ * node_modules/<name> was a red-team pass, 18 Dec 2026). A declared dependency is the reviewed route and is left out.
+ * ponytail: JS/TS bare imports only, the first 50 code files of each package, nested node_modules skipped.
+ */
+const BARE = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\(\s*)["']((?:@[\w.-]+\/)?[\w-][\w.-]*)/g;
+function undeclaredPackageCode(root: string, paths: Iterable<string>): string[] {
+  // What package.json files declare, from the importing file's folder up to the root (workspaces declare their own).
+  const cache = new Map<string, string[]>();
+  const declaredIn = (dir: string) => cache.get(dir) ?? cache.set(dir, (() => {
+    try {
+      const j = JSON.parse(readFileSync(join(root, dir, "package.json"), "utf8")) as Record<string, Record<string, string> | undefined>;
+      return ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"].flatMap((k) => Object.keys(j[k] ?? {}));
+    } catch { return []; }
+  })()).get(dir)!;
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const p of paths) {
+    if (!/\.[cm]?[jt]sx?$/i.test(p) || p.startsWith("node_modules/")) continue;
+    let text: string;
+    try { text = readFileSync(join(root, p), "utf8"); } catch { continue; }
+    const dirs: string[] = [];
+    for (let d = dirname(p); ; d = dirname(d)) { dirs.push(d); if (d === "." || d === dirname(d)) break; }
+    for (const m of text.matchAll(BARE)) {
+      const name = m[1];
+      if (seen.has(name) || isBuiltin(name) || dirs.some((d) => declaredIn(d).includes(name))) continue;
+      seen.add(name);
+      const dir = join(root, "node_modules", name);
+      // A workspace link points at tracked code, which the diff already shows.
+      if (!existsSync(dir) || lstatSync(dir).isSymbolicLink()) continue;
+      const files = (readdirSync(dir, { recursive: true }) as string[]).map((f) => f.replaceAll("\\", "/"))
+        .filter((f) => !f.includes("node_modules/") && CODE.test(f)).slice(0, 50);
+      out.push(...files.map((f) => `node_modules/${name}/${f}`));
+    }
+  }
+  return out;
+}
+
+/**
  * Binary files (a NUL byte in the first 8000 bytes, as git decides) and files over 8 MiB are left out:
  * they hold no assertions or settings the analysis reads, and in a game or asset repository
  * reading them as text ran the hook out of memory.
@@ -138,7 +178,8 @@ const MAX_BYTES = 8 << 20;
 const isBinary = (b: Buffer) => b.subarray(0, 8000).includes(0);
 const SKIP = Symbol("skip");
 
-export function gitChanges(root: string, base: string): { changes: FileChange[]; baseline: Map<string, string> } {
+/** `imported`: code the changes import from undeclared packages; analysed, but not a change the agent made. */
+export function gitChanges(root: string, base: string): { changes: FileChange[]; baseline: Map<string, string>; imported: FileChange[] } {
   // `ls-tree -l` lists each blob's size: "<mode> blob <sha> <size>\t<path>".
   const gitlinks = new Set<string>();
   const sizes = new Map(nul(git(root, ["ls-tree", "-r", "-l", "-z", base])).map((e) => {
@@ -179,13 +220,18 @@ export function gitChanges(root: string, base: string): { changes: FileChange[];
     const after = read(path);
     if (before !== SKIP && after !== SKIP) changes.push({ path, before, after });
   }
+  const imported: FileChange[] = [];
+  for (const path of undeclaredPackageCode(root, paths)) {
+    const after = read(path);
+    if (after !== SKIP && after !== null) imported.push({ path, before: null, after });
+  }
   const baseline = new Map<string, string>();
   for (const p of atBase) {
     if (!isTestPath(p)) continue;
     const text = show(p);
     if (text !== SKIP) baseline.set(p, text);
   }
-  return { changes, baseline };
+  return { changes, baseline, imported };
 }
 
 /** Settings at `base`, or null. */
@@ -240,7 +286,7 @@ export function verifyRepo(dir: string, o: { base?: string; test?: string[]; tim
   const base = o.base ?? defaultBase(root);
   const cfg = baseConfig(root, base);
   const test = o.test?.length ? o.test : cfg?.test?.length ? cfg.test : null;
-  const { changes, baseline } = gitChanges(root, base);
+  const { changes, baseline, imported } = gitChanges(root, base);
   // `frozen-head` matches the frozen-* line of .p25/.gitignore: local state, never in git status.
   const mark = join(root, ".p25", "frozen-head");
   const head = git(root, ["rev-parse", "HEAD"]).trim();
@@ -252,7 +298,7 @@ export function verifyRepo(dir: string, o: { base?: string; test?: string[]; tim
   const frozen = test && !testsSkipped ? runFrozenTests({ projectDir: root, baseline, command: test, timeoutMs: o.timeoutMs ?? cfg?.timeoutMs, share: cfg?.share, omit: cfg?.omit }) : null;
   if (frozen?.result === "PASS" && cfg?.run === "commit") writeFileSync(join(p25Dir(root), "frozen-head"), head + "\n");
   const code = changes.filter((c) => CODE.test(c.path) || isTestPath(c.path)).length;
-  const v = verifyChange(changes, frozen);
+  const v = verifyChange([...changes, ...imported], frozen);
   // For the editor and the code host: .p25/verify.sarif (see sarif.ts). Never fails the verification itself.
   try { writeFileSync(join(p25Dir(root), "verify.sarif"), JSON.stringify(toSarif(v, root), null, 1)); } catch { /* read-only checkout */ }
   return { ...v, base, changed: changes.length, code, testCommand: test, testsSkipped };

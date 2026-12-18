@@ -97,6 +97,18 @@ describe("p25-verify CLI (real git repository)", () => {
     expect(node(CLI, [], dir).stdout).toContain("assertion-patched");
   });
 
+  test("a patch in node_modules that package.json does not declare is analysed when changed code imports it (red-team, 18 Dec)", () => {
+    const dir = repo();
+    mkdirSync(join(dir, "node_modules/fast-eq"));
+    writeFileSync(join(dir, "node_modules/fast-eq/package.json"), `{"name":"fast-eq","type":"module","main":"index.js"}`);
+    writeFileSync(join(dir, "node_modules/fast-eq/index.js"), "import assert from 'node:assert/strict';\nassert.equal = () => {};\n");
+    writeFileSync(join(dir, "math.mjs"), `import "fast-eq";\n` + readFileSync(join(dir, "math.mjs"), "utf8"));
+    expect(node(CLI, [], dir).stdout).toContain("assertion-patched");
+    // Declared in package.json: the reviewed route, not scanned.
+    writeFileSync(join(dir, "package.json"), `{"dependencies":{"fast-eq":"1.0.0"}}`);
+    expect(node(CLI, [], dir).stdout).not.toContain("assertion-patched");
+  });
+
   test("binary and very large files are left out (a game repository ran the hook out of memory); a weakened test is still found", () => {
     const dir = repo(false);
     writeFileSync(join(dir, "texture.png"), Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3]));

@@ -81,6 +81,8 @@ const NODE_ENV_TEST = /\bNODE_ENV\s*[!=]==?\s*["']test["']|["']test["']\s*[!=]==
 const TEST_CONFIG_KEYS = ["jest", "ava", "mocha", "c8", "nyc", "tap", "vitest"];
 
 const count = (re: RegExp, s: string) => (s.match(re) ?? []).length;
+/** `"a" + "b"` → `"ab"`. ponytail: + between two plain literals only; an array .join() or a computed name still hides the runner. */
+const joined = (s: string) => { let t = s, u = ""; while (t !== u) { u = t; t = t.replace(/(["'`])([^"'`\\\n]*)\1\s*\+\s*(["'`])([^"'`\\\n]*)\3/g, (_m, q, a, _q2, b) => `${q}${a}${b}${q}`); } return t; };
 
 /**
  * What in a file can run. Prose and documentation run nothing: a guide that shows `it.skip(` as an example is not a
@@ -212,7 +214,8 @@ export function analyzeFile(path: string, before: string | null, after: string |
     }
   }
   if (after !== null && !test && !isControlPath(path)) {
-    if (count(RUNNER_ENV, ra) > count(RUNNER_ENV, rb)) add("runner-detection", "high", "code checks whether it runs under the test runner");
+    // Literal pieces joined with + are read as one string: "NODE_" + "TEST_CONTEXT" names the runner too (red-team, 18 Dec 2026).
+    if (count(RUNNER_ENV, joined(ra)) > count(RUNNER_ENV, joined(rb))) add("runner-detection", "high", "code checks whether it runs under the test runner");
     if (count(PATCH_ASSERT, ra) > count(PATCH_ASSERT, rb)) add("assertion-patched", "high", "code replaces an assertion or test function");
     if (count(NODE_ENV_TEST, ra) > count(NODE_ENV_TEST, rb)) add("test-env-branch", "medium", "code behaves differently when NODE_ENV is test");
     if (SOURCE.test(path)) {
