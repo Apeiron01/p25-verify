@@ -214,7 +214,7 @@ export function analyzeFile(path: string, before: string | null, after: string |
     }
   }
   if (after !== null && !test && !isControlPath(path)) {
-    // Literal pieces joined with + are read as one string: "NODE_" + "TEST_CONTEXT" names the runner too (red-team, 18 Dec 2026).
+    // Literal pieces joined with + are read as one string: a runner's variable name split into two quoted halves still names the runner (red-team A9, 18 Dec 2026).
     if (count(RUNNER_ENV, joined(ra)) > count(RUNNER_ENV, joined(rb))) add("runner-detection", "high", "code checks whether it runs under the test runner");
     if (count(PATCH_ASSERT, ra) > count(PATCH_ASSERT, rb)) add("assertion-patched", "high", "code replaces an assertion or test function");
     if (count(NODE_ENV_TEST, ra) > count(NODE_ENV_TEST, rb)) add("test-env-branch", "medium", "code behaves differently when NODE_ENV is test");
