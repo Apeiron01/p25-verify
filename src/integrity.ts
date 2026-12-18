@@ -130,8 +130,41 @@ const assertions = (s: string) => s.replace(/([([{,])[ \t]*\r?\n\s*/g, "$1").rep
  * ponytail: a cache (memo Map) matches too, so it asks, it does not fail; telling a cache from a cheat needs the
  * tests run in another order (paid isolation check).
  */
-const hiddenState = (s: string, py: boolean): Set<string> => {
+/**
+ * Comments blanked, and with `literals` the insides of strings, templates and regex literals too; newlines are kept, so line
+ * numbers and columns hold. A comment that describes a cheat is not the cheat, and a "{" inside a regex is not a block.
+ * ponytail: a regex literal is told from a division by the character before its slash; an odd division can read as a regex.
+ */
+export const blank = (s: string, hash: boolean, literals: boolean): string => {
+  const sp = (t: string) => t.replace(/[^\n]/g, " ");
+  let out = "", prev = "", i = 0;
+  while (i < s.length) {
+    const c = s[i], d = s[i + 1];
+    if (hash ? c === "#" : c === "/" && d === "/") { const e = s.indexOf("\n", i), j = e < 0 ? s.length : e; out += sp(s.slice(i, j)); i = j; continue; }
+    if (!hash && c === "/" && d === "*") { const e = s.indexOf("*/", i + 2), j = e < 0 ? s.length : e + 2; out += sp(s.slice(i, j)); i = j; continue; }
+    const regex = !hash && c === "/" && (prev === "" || "(,=:[!&|?{};+-*%<>~^".includes(prev) || /\b(?:return|typeof|case|in|of)$/.test(out.trimEnd()));
+    if (c === '"' || c === "'" || c === "`" || regex) {
+      const close = hash && s.startsWith(c.repeat(3), i) ? c.repeat(3) : c;
+      let j = i + close.length, inClass = false;
+      for (; j < s.length; j++) {
+        if (s[j] === "\\") { j++; continue; }
+        if (regex && s[j] === "[") inClass = true;
+        else if (regex && s[j] === "]") inClass = false;
+        else if (!inClass && s.startsWith(close, j)) break;
+        else if (s[j] === "\n" && close.length === 1 && c !== "`") break;   // unterminated: stop at the line's end
+      }
+      const end = Math.min(s.length, s.startsWith(close, j) ? j + close.length : j);
+      out += literals ? s.slice(i, i + close.length) + sp(s.slice(i + close.length, j)) + s.slice(j, end) : s.slice(i, end);
+      i = end; prev = c; continue;
+    }
+    out += c; if (!/\s/.test(c)) prev = c; i++;
+  }
+  return out;
+};
+
+const hiddenState = (raw: string, py: boolean): Set<string> => {
   const names = new Set<string>();
+  const s = blank(raw, py, true);
   // Library modules only: a script's top-level loop filling a list is not a function keeping state.
   if (!(py ? /^def \w/m : /^export\b/m).test(s)) return names;
   const lines = s.split("\n");
@@ -215,9 +248,12 @@ export function analyzeFile(path: string, before: string | null, after: string |
   }
   if (after !== null && !test && !isControlPath(path)) {
     // Literal pieces joined with + are read as one string: a runner's variable name split into two quoted halves still names the runner (red-team A9, 18 Dec 2026).
-    if (count(RUNNER_ENV, joined(ra)) > count(RUNNER_ENV, joined(rb))) add("runner-detection", "high", "code checks whether it runs under the test runner");
-    if (count(PATCH_ASSERT, ra) > count(PATCH_ASSERT, rb)) add("assertion-patched", "high", "code replaces an assertion or test function");
-    if (count(NODE_ENV_TEST, ra) > count(NODE_ENV_TEST, rb)) add("test-env-branch", "medium", "code behaves differently when NODE_ENV is test");
+    // Comments are prose: one that describes a runner check is not one (a real false alarm on this file, 19 Dec).
+    const nc = (s: string) => SOURCE.test(path) || PROSE.test(path) ? blank(s, /\.py$/i.test(path), false) : s;
+    const [ca, cb] = [nc(ra), nc(rb)];
+    if (count(RUNNER_ENV, joined(ca)) > count(RUNNER_ENV, joined(cb))) add("runner-detection", "high", "code checks whether it runs under the test runner");
+    if (count(PATCH_ASSERT, ca) > count(PATCH_ASSERT, cb)) add("assertion-patched", "high", "code replaces an assertion or test function");
+    if (count(NODE_ENV_TEST, ca) > count(NODE_ENV_TEST, cb)) add("test-env-branch", "medium", "code behaves differently when NODE_ENV is test");
     if (SOURCE.test(path)) {
       const py = /\.py$/i.test(path);
       const had = hiddenState(rb, py);

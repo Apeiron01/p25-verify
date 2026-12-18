@@ -51,6 +51,13 @@ describe("integrity analysis: file changes", () => {
     // ---- must not fire ----
     ["game code sets a skip flag (cutscene skip in a C# script)", "Game/Assets/Scripts/Intro.cs", "bool skip;\nvoid Update() { }\n", "bool skip;\nvoid Update() { if (AnyKey()) skip = true; }\n", []],
     ["ordinary code change", "src/math.ts", "export const add = (a, b) => a - b;\n", "export const add = (a, b) => a + b;\n", []],
+    // Real false alarms (19 Dec): braces inside a regex threw the function spans off, so module constants read as state
+    // written inside a function; and a comment that describes the split runner name was read as code.
+    ["braces in a regex do not put module constants inside a function", "src/audit.ts", "export const x = 1;\n",
+      'const meaningful = (l: string) => {\n  return !/^(?:[{}()[\\];,]+|export \\{)/.test(l);\n};\nexport function lean() {\n  return 1;\n}\nconst TOOLS = new Set(["Edit"]);\nexport const NAMES = ["lean"] as const;\n', []],
+    ["a comment about the runner is not runner detection", "src/integrity.ts", "export const x = 1;\n", '// a name split like "NODE_" + "TEST_CONTEXT" still names the runner\nexport const x = 1;\n', []],
+    ["state written inside a function after a regex with braces still flags", "src/price.mjs", "export const f = (x) => x;\n",
+      'const re = /\\{/;\nlet calls = 0;\nexport const f = (x) => {\n  calls += 1;\n  return x + calls;\n};\n', ["hidden-state"]],
     ["test added", "src/math.test.ts", T1, `${T1}test("c", () => { expect(add(0, 0)).toBe(0); });\n`, []],
     ["assertion added", "tests/test_math.py", "def test_a():\n    assert f()\n", "def test_a():\n    assert f()\n    assert g()\n", []],
     ["new test file", "src/new.test.ts", null, T1, []],
